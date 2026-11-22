@@ -65,6 +65,11 @@ AWMC 的一路前行，离不开合作伙伴的帮助。感谢以下伙伴的支
     <div class="thanks-desc">感谢齐云代理提供的网络代理与加速支持，让 AWMC 的连接更稳、更快。</div>
     <div class="thanks-link">qiyunip.com ↗</div>
   </a>
+  <a class="thanks-card" href="https://user.lucdn.cn/?aff=382O4X" target="_blank" rel="noopener">
+    <div class="thanks-name">语鹿云盾</div>
+    <div class="thanks-desc">感谢语鹿云盾提供的 CDN 防护支持，为 AWMC 挡住恶意流量，保障站点访问稳定。</div>
+    <div class="thanks-link">user.lucdn.cn ↗</div>
+  </a>
 </div>
 
 ::: info 关于舞萌状态站

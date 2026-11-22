@@ -128,6 +128,11 @@ AWMC keeps growing thanks to the partners standing beside us. Thank you for maki
     <div class="thanks-desc">Thank you for the network proxy and acceleration support that keeps AWMC's connections stable and fast.</div>
     <div class="thanks-link">qiyunip.com ↗</div>
   </a>
+  <a class="thanks-card" href="https://user.lucdn.cn/?aff=382O4X" target="_blank" rel="noopener">
+    <div class="thanks-name">语鹿云盾 (Lucdn Cloud Shield)</div>
+    <div class="thanks-desc">Thank you for the CDN protection that blocks malicious traffic and keeps the site reliably reachable.</div>
+    <div class="thanks-link">user.lucdn.cn ↗</div>
+  </a>
 </div>
 
 ::: info About the maimai Status Site
