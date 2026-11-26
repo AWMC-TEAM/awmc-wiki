@@ -2,8 +2,10 @@
 
 ::: tip ☕ Support AWMC
 All AWMC services are free forever, but keeping them online costs real money. If
-AWMC has helped you, please consider [sponsoring us](https://afdian.com/a/AWMC_TEAM?tab=shop) —
+AWMC has helped you, please consider [sponsoring us](https://m.tb.cn/h.joxXWat) —
 every bit of support keeps the services stable. Thank you meow~ 🐾
+
+You can also visit the [AWMC Shop](https://m.tb.cn/h.jpNMC2W) — buying card codes helps us too!
 :::
 
 Account binding, score uploads, PC sync, score queries, and BREAK interactions

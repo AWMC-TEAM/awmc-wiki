@@ -22,7 +22,7 @@ Send:
 :::
 
 ::: tip Buy Tokens
-Top up with **card codes** from the [Afdian shop](https://afdian.com/a/AWMC_TEAM?tab=shop).  
+Top up with **card codes** from the [AWMC Shop](https://m.tb.cn/h.jpNMC2W).  
 Redeem in the console or via `POST /redeem`.
 :::
 

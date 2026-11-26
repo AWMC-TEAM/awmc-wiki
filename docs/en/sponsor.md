@@ -61,23 +61,30 @@ None of this comes from sponsorship income. So don't be shy — come join in.
 
 👉 [Head to the AWMC Perks board](https://bbs.wmc.pub/forums/awmc.18/)
 
-## How to Sponsor
+## 💛 Sponsor & the AWMC Shop
 
 Your support is more than welcome. If you enjoy what we do, feel free to treat us — even just one round of maimai! 🎮
 
-**Afdian** is our only official sponsorship channel: support us monthly or send a one-time tip, with goals and progress visible in real time.
+There are two official channels:
 
-::: tip Why Afdian?
-Afdian is **public and transparent**: every record is traceable, and recurring monthly support helps far more with long-term maintenance than one-off transfers.
+- 💛 **Sponsor** — a straight tip to AWMC, no strings attached;
+- 🛍 **AWMC Shop** — buy BREAK, card codes and small merch; **buying from the AWMC Shop helps us too**.
+
+::: tip Why these links?
+Both are official channels, and orders stay traceable so we can verify them; shopping also gets you card codes.
 :::
 
 <p style="text-align:center;margin:1.5rem 0">
-  <a href="https://afdian.com/a/AWMC_TEAM?tab=shop" target="_blank" rel="noopener" class="sponsor-btn sponsor-btn-primary">
-    💛 Sponsor on Afdian
+  <a href="https://m.tb.cn/h.joxXWat" target="_blank" rel="noopener" class="sponsor-btn sponsor-btn-primary">
+    💛 Sponsor us
+  </a>
+  &nbsp;
+  <a href="https://m.tb.cn/h.jpNMC2W" target="_blank" rel="noopener" class="sponsor-btn">
+    🛍 AWMC Shop
   </a>
 </p>
 
-Goal progress, tiers and the sponsor list are all shown live on the [Afdian page](https://afdian.com/a/AWMC_TEAM?tab=shop).
+Both links are official; the linked pages show the current details.
 
 ## 🤖 Sponsor Leaderboard in the Bot
 
@@ -94,12 +101,13 @@ names and ranks (🥇 / 🥈 / 🥉). Amounts are hidden by default to avoid pub
 admins can enable them with `BREAK配置 sponsor_show_amount 1`.
 
 ::: tip Note
-The leaderboard only counts successful orders in the current month from Afdian's public data.
-When there are none, the bot replies "本月还没有公开赞助记录～".
+The leaderboard still counts only Afdian's public order data — sponsorships and shop orders through the
+links above do not appear automatically. To be listed, register as described below. When there are none, the bot replies
+"本月还没有公开赞助记录～".
 :::
 
 ::: warning Want to be listed?
-Orders can be hard to match. If you want to appear in the sponsor list, please reply in the [AWMC BBS sponsor thread](https://awmc.cc/threads/91/post-267) **with your Afdian order number**.
+Orders can be hard to match. If you want to appear in the sponsor list, please reply in the [AWMC BBS sponsor thread](https://awmc.cc/threads/91/post-267) **with your order number (Afdian or shop)**.
 :::
 
 ## Sponsor List

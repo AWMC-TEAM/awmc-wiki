@@ -20,25 +20,32 @@ AWMC 的全部服务由社区成员利用业余时间维护，**不接受任何�
 感谢您对 AWMC 的喜爱与支持！Ciallo～(∠・ω< )⌒☆
 :::
 
-## 爱发电赞助
+## 💛 赞助与 AWMC 小店
 
 我们欢迎您的赞助，如果您愿意支持我们，欢迎打赏 nya！
 
 如果您喜欢我们的服务的话，可以赞助我们喵呜~ 请我们打 1PC 嘛~
 
-目前唯一的官方赞助渠道是**爱发电**：可以按月持续支持，也可以一次性打赏，还能看到实时进度与目标喵～
+官方支持渠道有两个：
+
+- 💛 **赞助**：直接打赏 AWMC，纯粹的支持，不求回报；
+- 🛍 **AWMC 小店**：购买 BREAK、卡密与小周边，**在 AWMC 小店购买同样能帮助到我们**喵～
 
 ::: tip 推荐理由
-爱发电是**公开透明**的：有详细记录，按月支付，比一次性转账更能支撑长期运维。
+赞助与订单在平台上有完整记录，方便核对；小店购物还能顺便拿到卡密，一举两得喵。
 :::
 
 <p style="text-align:center;margin:1.5rem 0">
-  <a href="https://afdian.com/a/AWMC_TEAM?tab=shop" target="_blank" rel="noopener" class="sponsor-btn sponsor-btn-primary">
-    💛 前往爱发电赞助
+  <a href="https://m.tb.cn/h.joxXWat" target="_blank" rel="noopener" class="sponsor-btn sponsor-btn-primary">
+    💛 前往赞助
+  </a>
+  &nbsp;
+  <a href="https://m.tb.cn/h.jpNMC2W" target="_blank" rel="noopener" class="sponsor-btn">
+    🛍 AWMC 小店
   </a>
 </p>
 
-当前目标进度、赞助档位与赞助者情况，均以[爱发电页面](https://afdian.com/a/AWMC_TEAM?tab=shop)实时展示为准。
+两个链接都是官方渠道，页面内容以对应页面实时展示为准。
 
 ## 🙏 特别鸣谢
 
@@ -131,12 +138,12 @@ Bot 会读取爱发电开放数据，生成**当前自然月**的赞助榜，展
 开启金额显示。
 
 ::: tip 说明
-赞助榜来自爱发电公开订单数据，只统计当月已成功的赞助记录；没有数据时 Bot 会提示
-「本月还没有公开赞助记录～」。
+赞助榜目前仍只来自爱发电公开订单数据，通过赞助链接或小店的记录不会自动上榜；想留名请按下方方式登记。
+没有数据时 Bot 会提示「本月还没有公开赞助记录～」。
 :::
 
 ::: warning 赞助后想留名？
-由于订单较多，赞助后如果需要出现在赞助名单中，请**携带爱发电订单号**在 [AWMC BBS 赞助名单帖](https://awmc.cc/threads/91/post-267) 下回复。
+由于订单较多，赞助后如果需要出现在赞助名单中，请**携带订单号（爱发电或小店）**在 [AWMC BBS 赞助名单帖](https://awmc.cc/threads/91/post-267) 下回复。
 :::
 
 ## 赞助名单
