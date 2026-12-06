@@ -134,6 +134,7 @@ export default defineConfig({
                 { text: '术语解释', link: '/guide/bot/explain' },
                 { text: '指令调用', link: '/guide/bot/commands'},
                 { text: 'Phigros 查分', link: '/guide/bot/phigros' },
+                { text: '炒 BREAK 股市', link: '/guide/bot/stock' },
                 { text: '授权获取', link: '/guide/bot/verify'},
                 { text: '群管理后台', link: '/guide/bot/group-console'},
                 { text: '运行状态自检', link: '/guide/bot/botstatus'},
