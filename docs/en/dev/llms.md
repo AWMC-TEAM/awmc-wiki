@@ -11,9 +11,9 @@ This site is LLM-friendly: ask the built-in AI, hand a page to DeepSeek, Doubao,
 Every page has an **✨ Ask AI** button in the bottom-right corner (doc pages also have one at the top). The assistant searches this wiki for passages related to your question, combines them with the page you are reading, and links the pages it used at the end of its answer.
 
 ::: tip Scope
-The built-in AI only answers practical questions directly related to AWMC and the services documented here. Unrelated topics, casual chat, roleplay, calculations, and general-purpose writing, translation or coding tasks are refused—even when mixed with a valid question or AWMC keywords. Asking how a command, pricing rule or chart-import procedure works is supported.
+The built-in AI answers questions related to AWMC and the services documented on this wiki (maimai DX & Phigros lookup, bot commands, BREAK & stock market, annual recap & achievements, group console, chart downloads & AstroDX, developer APIs, group rules, sponsorship, etc.). Unrelated topics, roleplay, and general-purpose writing, translation, or unrelated coding tasks are politely refused.
 
-Requests are screened before an answer is generated. Failed or uncertain screening does not allow generation; it asks you to retry instead of calling your question off-topic. Neither explicit refusals nor screening failures offer external-AI fallback buttons. The assistant also does not generate an answer without available documentation.
+If an AWMC question is not covered in the docs, the assistant will say so and point you to the forum or group chat instead of guessing.
 :::
 
 ::: warning Note

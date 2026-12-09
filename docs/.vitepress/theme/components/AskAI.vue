@@ -7,7 +7,7 @@ import { renderMarkdown } from '../ai/renderMarkdown'
 interface Message {
   role: 'user' | 'assistant'
   content: string
-  // 站内问答不可用时，给出复制提问或预填至外部 AI 的入口
+  // 站内问答不可用时，给出重试以及复制提问或预填至外部 AI 的入口
   fallback?: string
   error?: boolean
   // 站内问答失败的原因，显示成小字方便排查
@@ -22,15 +22,19 @@ const t = computed(() =>
   en.value
     ? {
         title: 'Ask AI',
-        subtitle: 'Results are for reference only',
+        subtitle: 'Answers based on AWMC docs · for reference only',
         placeholder: 'Ask a question about AWMC…',
         send: 'Send',
         stop: 'Stop',
         clear: 'Clear',
         close: 'Close',
+        retry: 'Retry',
+        copyAnswer: 'Copy',
+        copiedAnswer: 'Copied',
         thinking: 'Thinking…',
-        examples: ['How do I bind my maimai account?', 'How do I check my B50?', 'How do I import charts into AstroDX?'],
-        unavailable: 'The built-in assistant is unavailable right now. You can ask the same question here:',
+        unavailable: 'The built-in assistant is unavailable right now. You can retry or ask here:',
+        authUnavailable: 'The built-in assistant API credentials need attention from the maintainer. Meanwhile you can ask here:',
+        timeoutUnavailable: 'The built-in assistant timed out. You can retry or ask here:',
         rateLimited: 'Too many questions, please try again in a few minutes. Or ask here:',
         open: (name: string) => `Ask in ${name}`,
         copyOpen: (name: string) => `Copy prompt & open ${name}`,
@@ -42,15 +46,19 @@ const t = computed(() =>
       }
     : {
         title: '问 AI',
-        subtitle: '结果仅供参考',
+        subtitle: '基于 AWMC 文档作答 · 结果仅供参考',
         placeholder: '问点关于 AWMC 的问题…',
         send: '发送',
         stop: '停止',
         clear: '清空',
         close: '关闭',
+        retry: '重试',
+        copyAnswer: '复制',
+        copiedAnswer: '已复制',
         thinking: '思考中…',
-        examples: ['怎么绑定舞萌账号？', '怎么查 B50？', '谱面怎么导入 AstroDX？'],
-        unavailable: '站内 AI 暂时不可用，可以带着这个问题去这些地方问：',
+        unavailable: '站内 AI 暂时不可用，可以点击重试，或带着问题去这些地方问：',
+        authUnavailable: '站内 AI 接口鉴权异常（需站点维护者更新配置），可以先去这些地方问：',
+        timeoutUnavailable: '站内 AI 响应超时了，可以点击重试，或去这些地方问：',
         rateLimited: '提问太频繁了，请过几分钟再试。也可以去这些地方问：',
         open: (name: string) => `去 ${name} 问`,
         copyOpen: (name: string) => `复制提问并打开 ${name}`,
@@ -62,10 +70,46 @@ const t = computed(() =>
       }
 )
 
+const examples = computed(() => {
+  const path = route.path
+  if (en.value) {
+    if (path.includes('/guide/bot/phigros')) {
+      return ['How do I bind my TapTap account?', 'How do I check my Phigros B30?', 'What is equivalent rks?']
+    }
+    if (path.includes('/guide/bot/group-console')) {
+      return ['How do I open the Group Console?', 'How do I configure arcade queue cards?', 'How do I toggle group features?']
+    }
+    if (path.includes('/dev/')) {
+      return ['How is the AWMC Public API billed?', 'What are the API quotas and rate limits?', 'How do I sync scores to AWMCNET?']
+    }
+    return ['How do I bind my maimai account?', 'How do I check my B50?', 'How do I import charts into AstroDX?']
+  }
+  if (path.includes('/guide/bot/stock')) {
+    return ['炒 BREAK 股市怎么买卖？', '杠杆强平线和维持保证金怎么算？', '借贷池怎么存、利息怎么算？']
+  }
+  if (path.includes('/guide/bot/phigros')) {
+    return ['Phigros 怎么绑定 TapTap 账号？', '怎么查 Phigros B30 和进步报告？', '等效 rks 是什么意思？']
+  }
+  if (path.includes('/guide/bot/annual')) {
+    return ['年度回顾怎么生成？', '成就墙怎么看，怎么补扫旧成就？', '有哪些群游戏会计入成就？']
+  }
+  if (path.includes('/guide/bot/group-console')) {
+    return ['怎么登录群管理后台？', '怎么设置机厅排卡和天气？', 'DC 认领和出勤签到怎么用？']
+  }
+  if (path.includes('/guide/astrodx')) {
+    return ['安卓和 iPhone 怎么把 ADX 导入 AstroDX？', '下载站单曲下载还需要验证码吗？', '谱面下载站地址是什么？']
+  }
+  if (path.includes('/dev/')) {
+    return ['AWMC 公共 API 怎么计费？', 'API 的配额和限流是多少？', 'AWMCNET 怎么同步和查询成绩？']
+  }
+  return ['怎么绑定舞萌账号？', '怎么查 B50？', '炒 BREAK 股市怎么玩？', '谱面怎么导入 AstroDX？']
+})
+
 const messages = ref<Message[]>([])
 const input = ref('')
 const launchState = ref<'idle' | 'copied' | 'copy_failed'>('idle')
 const manualPrompt = ref('')
+const copiedIndex = ref<number | null>(null)
 let launchSequence = 0
 const loading = ref(false)
 const listEl = ref<HTMLElement>()
@@ -99,17 +143,17 @@ async function openIn(provider: AiProvider, question: string) {
   if (result === 'copy_failed') manualPrompt.value = prompt
 }
 
-async function ask(text?: string) {
-  const question = (text ?? input.value).trim()
-  if (!question || loading.value) return
-  input.value = ''
+async function copyAnswer(content: string, index: number) {
+  try {
+    await navigator.clipboard.writeText(content)
+    copiedIndex.value = index
+    setTimeout(() => {
+      if (copiedIndex.value === index) copiedIndex.value = null
+    }, 1800)
+  } catch {}
+}
 
-  const history = messages.value
-    .filter((m) => !m.fallback && !m.error && m.content)
-    .map(({ role, content }) => ({ role, content }))
-  messages.value.push({ role: 'user', content: question })
-  messages.value.push({ role: 'assistant', content: '' })
-  const current = messages.value[messages.value.length - 1]
+async function requestAnswer(question: string, current: Message, history: Array<{ role: 'user' | 'assistant'; content: string }>) {
   loading.value = true
   scrollToBottom()
 
@@ -121,11 +165,13 @@ async function ask(text?: string) {
       body: JSON.stringify({ question, history, page: route.path }),
       signal: controller.signal
     })
-    const type = res.headers.get('content-type') || ''
+    const type = (res.headers.get('content-type') || '').toLowerCase()
     if (!res.ok || !res.body || type.includes('json') || type.includes('html')) {
-      current.content = res.status === 429 ? t.value.rateLimited : t.value.unavailable
+      const info = await parseFailure(res)
+      current.content = pickFailureMessage(res.status, info)
       current.fallback = question
-      current.reason = await failureReason(res)
+      current.error = true
+      current.reason = info.reason
       return
     }
     const reader = res.body.getReader()
@@ -136,14 +182,19 @@ async function ask(text?: string) {
       current.content += decoder.decode(value, { stream: true })
       scrollToBottom()
     }
+    current.content += decoder.decode()
     if (!current.content.trim()) {
       current.content = t.value.unavailable
       current.fallback = question
+      current.error = true
     }
   } catch (e) {
     if ((e as Error).name !== 'AbortError') {
-      current.content = current.content || t.value.unavailable
-      current.fallback = question
+      if (!current.content.trim()) {
+        current.content = t.value.unavailable
+        current.fallback = question
+        current.error = true
+      }
       current.reason = (e as Error).message
     }
   } finally {
@@ -153,17 +204,61 @@ async function ask(text?: string) {
   }
 }
 
-async function failureReason(res: Response) {
+async function ask(text?: string) {
+  const question = (text ?? input.value).trim()
+  if (!question || loading.value) return
+  input.value = ''
+
+  const history = messages.value
+    .filter((m) => !m.fallback && !m.error && m.content)
+    .map(({ role, content }) => ({ role, content }))
+  messages.value.push({ role: 'user', content: question })
+  messages.value.push({ role: 'assistant', content: '' })
+  const current = messages.value[messages.value.length - 1]
+  await requestAnswer(question, current, history)
+}
+
+async function retry(index: number) {
+  if (loading.value) return
+  const target = messages.value[index]
+  if (!target || target.role !== 'assistant' || !target.fallback) return
+  const question = target.fallback
+  const history = messages.value
+    .slice(0, Math.max(0, index - 1))
+    .filter((m) => !m.fallback && !m.error && m.content)
+    .map(({ role, content }) => ({ role, content }))
+
+  target.content = ''
+  target.fallback = undefined
+  target.error = false
+  target.reason = undefined
+  await requestAnswer(question, target, history)
+}
+
+async function parseFailure(res: Response): Promise<{ reason: string; error?: string; upstreamStatus?: number }> {
   let reason = `HTTP ${res.status}`
+  let error: string | undefined
+  let upstreamStatus: number | undefined
   try {
     const data = await res.json()
     if (data && data.error) {
-      reason += ` · ${data.error}`
-      if (data.status) reason += ` ${data.status}`
+      error = String(data.error)
+      reason += ` · ${error}`
+      if (data.status) {
+        upstreamStatus = Number(data.status)
+        reason += ` ${data.status}`
+      }
       if (data.detail) reason += ` · ${String(data.detail).slice(0, 200)}`
     }
   } catch {}
-  return reason
+  return { reason, error, upstreamStatus }
+}
+
+function pickFailureMessage(status: number, info: { error?: string; upstreamStatus?: number }) {
+  if (status === 429 || info.error === 'rate_limited') return t.value.rateLimited
+  if (status === 504 || info.error === 'upstream_timeout') return t.value.timeoutUnavailable
+  if (info.upstreamStatus === 401 || info.upstreamStatus === 403) return t.value.authUnavailable
+  return t.value.unavailable
 }
 
 function stop() {
@@ -176,6 +271,7 @@ function clear() {
   messages.value = []
   launchState.value = 'idle'
   manualPrompt.value = ''
+  copiedIndex.value = null
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -209,7 +305,7 @@ function onKeydown(e: KeyboardEvent) {
 
       <div ref="listEl" class="ask-list">
         <div v-if="!messages.length" class="ask-examples">
-          <button v-for="q in t.examples" :key="q" class="ask-example" type="button" @click="ask(q)">{{ q }}</button>
+          <button v-for="q in examples" :key="q" class="ask-example" type="button" @click="ask(q)">{{ q }}</button>
         </div>
 
         <div v-for="(m, i) in messages" :key="i" class="ask-msg" :class="m.role">
@@ -218,7 +314,15 @@ function onKeydown(e: KeyboardEvent) {
             <div v-if="!m.content && loading" class="ask-thinking">{{ t.thinking }}</div>
             <div v-else class="ask-md" v-html="renderMarkdown(m.content)" />
             <div v-if="m.reason" class="ask-reason">{{ m.reason }}</div>
+            <div v-if="m.content && !m.error && !(loading && i === messages.length - 1)" class="ask-msg-actions">
+              <button class="ask-subtle-btn" type="button" @click="copyAnswer(m.content, i)">
+                {{ copiedIndex === i ? t.copiedAnswer : t.copyAnswer }}
+              </button>
+            </div>
             <div v-if="m.fallback" class="ask-fallback">
+              <button class="ask-text-btn" type="button" :disabled="loading" @click="retry(i)">
+                ↻ {{ t.retry }}
+              </button>
               <button v-for="p in aiProviders" :key="p.name" class="ask-text-btn" type="button" @click="openIn(p, m.fallback)">
                 {{ p.mode === 'clipboard' ? t.copyOpen(p.name) : t.open(p.name) }} ↗
               </button>
@@ -282,8 +386,8 @@ function onKeydown(e: KeyboardEvent) {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  width: 400px;
-  height: min(600px, calc(100vh - 120px));
+  width: 420px;
+  height: min(620px, calc(100vh - 120px));
   background: var(--vp-c-bg);
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
@@ -342,6 +446,7 @@ function onKeydown(e: KeyboardEvent) {
 .ask-example {
   padding: 6px 12px;
   font-size: 13px;
+  text-align: left;
   color: var(--vp-c-text-2);
   border: 1px solid var(--vp-c-divider);
   border-radius: 999px;
@@ -362,7 +467,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .ask-bubble {
-  max-width: 90%;
+  max-width: 92%;
   padding: 8px 12px;
   font-size: 14px;
   line-height: 1.6;
@@ -402,6 +507,36 @@ function onKeydown(e: KeyboardEvent) {
   list-style: decimal;
 }
 
+.ask-md :deep(blockquote) {
+  margin: 6px 0;
+  padding: 2px 10px;
+  color: var(--vp-c-text-2);
+  border-left: 3px solid var(--vp-c-brand-soft);
+}
+
+.ask-md :deep(.ask-table-wrap) {
+  margin: 6px 0;
+  overflow-x: auto;
+}
+
+.ask-md :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.ask-md :deep(th),
+.ask-md :deep(td) {
+  padding: 4px 8px;
+  text-align: left;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.ask-md :deep(th) {
+  font-weight: 600;
+  background: var(--vp-c-bg-alt);
+}
+
 .ask-md :deep(code) {
   padding: 1px 4px;
   font-size: 0.9em;
@@ -425,6 +560,24 @@ function onKeydown(e: KeyboardEvent) {
 .ask-md :deep(a) {
   color: var(--vp-c-brand-1);
   text-decoration: underline;
+}
+
+.ask-msg-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.ask-subtle-btn {
+  padding: 1px 6px;
+  font-size: 11.5px;
+  color: var(--vp-c-text-3);
+  border-radius: 4px;
+}
+
+.ask-subtle-btn:hover {
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-default-soft);
 }
 
 .ask-reason {
@@ -451,6 +604,11 @@ function onKeydown(e: KeyboardEvent) {
 
 .ask-text-btn:hover {
   background: var(--vp-c-brand-soft);
+}
+
+.ask-text-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ask-launch-status {
