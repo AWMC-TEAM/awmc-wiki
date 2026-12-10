@@ -380,7 +380,7 @@ supported:
 | 5x | 325 BREAK |
 
 Successful tickets are currently charged at multiplier × 65 BREAK, with no daily first-free allowance. Failure after actual submission incurs a **258 BREAK** penalty; pre-submit QR validation / balance failures and local quota rejection do not incur it. When BREAK stock market board effects are active, daily ticket prices also fluctuate with `TKT` limit-up / limit-down (e.g. half price on limit-up, surcharge on limit-down). See the [command reference](/en/guide/bot/commands#_6-break-tickets) for unused-ticket blocking and other conditions; check live prices anytime via `mai账号` / `股市加成`, as live configuration takes precedence.
-`mai查票` or `查票` views ticket type, stock, and expiry, currently at **8 BREAK** per successful query (no charge on failure); replies never show the account UID or raw API data.
+`mai查票` or `查票` views ticket type, stock, and expiry, currently at **8 BREAK** per successful query (no charge on failure; also subject to `TKT` stock board limit-up/down adjustments); replies never show the account UID or raw API data.
 
 ::: danger Risk warning
 Issued tickets cannot be undone and must be used on the cabinet; do not stockpile them.

@@ -208,7 +208,7 @@ arcade results are authoritative".
 | `转账BREAK @用户 数量` | Transfer BREAK |
 | `BREAK抽奖 [1-1000]` | Lottery; default 2 BREAK per draw |
 | `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets |
-| `mai查票` / `查票` | Query valid tickets (type, stock, expiry); currently 8 BREAK on success (no charge on failure); never shows the account UID |
+| `mai查票` / `查票` | Query valid tickets (type, stock, expiry); currently 8 BREAK on success (no charge on failure; subject to `TKT` stock board limit-up/down adjustments); never shows the account UID |
 
 ::: danger Irreversible tickets
 Tickets must be used on the cabinet once issued; do not stockpile them. Issuance cannot be undone.

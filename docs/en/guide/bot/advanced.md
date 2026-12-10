@@ -115,7 +115,7 @@ See [AWMC BOT Terms of Service & Privacy Policy](/en/guide/bot/terms#_10-disclai
 | `小游戏上限` | Show daily mini-game BREAK caps, plus today’s usage for bound users |
 | `查看加成` / `加成总览` / `加成列表` | View active check-in bonuses (including admin-configured weekly / group / date / streak campaigns) |
 | `mai发票` / `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets; currently costs multiplier × 65 BREAK on success (130 / 195 / 325, subject to `TKT` stock board adjustments); a submitted request that fails incurs a 258 BREAK penalty, detailed below |
-| `mai查票` / `查票` | Query valid tickets; currently 8 BREAK per successful query, no charge on failure; formatted by type, stock and expiry, without showing the account UID |
+| `mai查票` / `查票` | Query valid tickets; currently 8 BREAK per successful query, no charge on failure (also subject to `TKT` stock board adjustments); formatted by type, stock and expiry, without showing the account UID |
 | `领取社群奖励` | Claim pending join / friend-add rewards; aliases `社群奖励` / `补领奖励` / `入群奖励` / `好友奖励`; requires `qbind` first |
 
 ::: warning Ticket charges and penalties
