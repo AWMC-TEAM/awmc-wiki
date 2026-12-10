@@ -106,6 +106,7 @@ export default defineConfig({
         nav: [
           { text: '首页', link: '/' },
           { text: '帮助文档', link: '/guide/introduction' },
+          { text: '🎁 邀请有礼', link: '/guide/bot/invite' },
           { text: '开发指南', link: '/dev/' },
           { text: 'API 调试', link: '/dev/api-docs' }
         ],
@@ -136,6 +137,7 @@ export default defineConfig({
                 { text: 'Phigros 查分', link: '/guide/bot/phigros' },
                 { text: '炒 BREAK 股市', link: '/guide/bot/stock' },
                 { text: '年度回顾与成就墙', link: '/guide/bot/annual' },
+                { text: '邀请推广与新人福利', link: '/guide/bot/invite' },
                 { text: '授权获取', link: '/guide/bot/verify'},
                 { text: '群管理后台', link: '/guide/bot/group-console'},
                 { text: '运行状态自检', link: '/guide/bot/botstatus'},

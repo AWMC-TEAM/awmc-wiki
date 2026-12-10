@@ -14,6 +14,9 @@ hero:
       text: 快速开始
       link: /guide/getting-started
     - theme: alt
+      text: 🎁 邀请有礼
+      link: /guide/bot/invite
+    - theme: alt
       text: 使用API
       link: /dev/index
 features:
