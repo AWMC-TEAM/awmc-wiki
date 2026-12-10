@@ -114,12 +114,12 @@ See [AWMC BOT Terms of Service & Privacy Policy](/en/guide/bot/terms#_10-disclai
 | `使用PASS` / `用PASS` | Explain automatic PASS usage; does not manually consume a charge |
 | `小游戏上限` | Show daily mini-game BREAK caps, plus today’s usage for bound users |
 | `查看加成` / `加成总览` / `加成列表` | View active check-in bonuses (including admin-configured weekly / group / date / streak campaigns) |
-| `mai发票` / `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets; success costs multiplier × 10 BREAK (20 / 30 / 50); a submitted request that fails has a default 100 BREAK penalty, detailed below |
-| `mai查票` / `查票` | Query valid tickets; 1 BREAK per successful query, no charge on failure; formatted by type, stock and expiry, without showing the account UID |
+| `mai发票` / `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets; currently costs multiplier × 65 BREAK on success (130 / 195 / 325, subject to `TKT` stock board adjustments); a submitted request that fails incurs a 258 BREAK penalty, detailed below |
+| `mai查票` / `查票` | Query valid tickets; currently 8 BREAK per successful query, no charge on failure; formatted by type, stock and expiry, without showing the account UID |
 | `领取社群奖励` | Claim pending join / friend-add rewards; aliases `社群奖励` / `补领奖励` / `入群奖励` / `好友奖励`; requires `qbind` first |
 
 ::: warning Ticket charges and penalties
-A ticket request that fails after submission incurs a default fixed **100 BREAK** penalty. Pre-submission QR validation / balance-check failures and local API quota rejections are exempt. Existing unused multiplier tickets block issuance and instead invoke the separate **20 BREAK** unused-ticket penalty (`one_time_qrcode` mode skips this stock check). Penalties are deducted only when the balance covers them; they do not create a negative balance. Do not stockpile tickets: use issued tickets on a cabinet.
+A ticket request that fails after submission currently incurs a fixed **258 BREAK** penalty. Pre-submission QR validation / balance-check failures and local API quota rejections are exempt. Existing unused multiplier tickets block issuance and instead invoke the separate **258 BREAK** unused-ticket penalty (`one_time_qrcode` mode skips this stock check). Penalties are deducted only when the balance covers them; they do not create a negative balance. Both prices and penalties are hot-configurable by admins; check live rates via `mai账号` / `股市加成`. Do not stockpile tickets: use issued tickets on a cabinet.
 :::
 
 ::: tip Community rewards
@@ -601,8 +601,8 @@ AI integration, the bot modifies itself and updates automatically.
 > and super-admin exemptions). Normal correct song guesses give 1
 > BREAK by default; Guess Rating / B50 Impostor settle by game rules. Score
 > uploads are settled after success, with a daily first-success-free allowance.
-> Tickets cost their price on success; a submitted request that fails has a default
-> 100 BREAK penalty. See [ticket charges and penalties](#_1-5-break-tickets) for unused-ticket blocks and exceptions.
+> Tickets currently cost multiplier × 65 BREAK (130 / 195 / 325) on success; a submitted request that fails has a
+> 258 BREAK penalty. See [ticket charges and penalties](#_1-5-break-tickets) for stock-board adjustments, unused-ticket blocks, and exceptions.
 
 ### 2.11 Class Schedule
 

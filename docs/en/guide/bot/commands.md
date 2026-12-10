@@ -208,14 +208,14 @@ arcade results are authoritative".
 | `转账BREAK @用户 数量` | Transfer BREAK |
 | `BREAK抽奖 [1-1000]` | Lottery; default 2 BREAK per draw |
 | `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets |
-| `mai查票` / `查票` | Query valid tickets (type, stock, expiry); default 1 BREAK on success; never shows the account UID |
+| `mai查票` / `查票` | Query valid tickets (type, stock, expiry); currently 8 BREAK on success (no charge on failure); never shows the account UID |
 
 ::: danger Irreversible tickets
 Tickets must be used on the cabinet once issued; do not stockpile them. Issuance cannot be undone.
 :::
 
-Successful issuance defaults to 20 BREAK for 2x, 30 BREAK for 3x, or 50 BREAK for 5x.
-Failure after an actual issuance submission incurs a default fixed **100 BREAK failure penalty** (insufficient funds do not produce a negative balance). Pre-submit QR validation or balance failures and local quota rejection do not incur that penalty. An existing unused multiplier ticket can instead trigger a default 20 BREAK penalty when blocked; single-use QR mode skips that stock check and post-write stock verification. Live configuration and Bot prompts take precedence.
+Successful issuance currently costs multiplier × 65 BREAK: **130 BREAK** for 2x, **195 BREAK** for 3x, or **325 BREAK** for 5x (subject to daily `TKT` stock board limit-up/down adjustments when enabled).
+Failure after an actual issuance submission currently incurs a fixed **258 BREAK failure penalty** (insufficient funds do not produce a negative balance). Pre-submit QR validation or balance failures and local quota rejection do not incur that penalty. An existing unused multiplier ticket triggers a **258 BREAK** penalty when blocked; single-use QR mode skips that stock check and post-write stock verification. Check live prices via `mai账号` / `股市加成`; live configuration and Bot prompts take precedence.
 If the outcome is uncertain, check `查任务` before attempting issuance again.
 
 ## 7. Score & Item Writes
