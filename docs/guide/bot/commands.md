@@ -197,9 +197,8 @@ QueryBot 或其他服务端将大量成绩同步到 AWMCNET 时，可以把全�
 ::: tip 签到人机验证的防刷题限制
 管理员开启签到人机验证（`checkin_captcha_enabled=1`）后，每人每天：
 
-- 两次领题至少间隔 **20 秒**（`checkin_captcha_request_cooldown`）；
-- 答错后要等 **60 秒**才能再领题（`checkin_captcha_fail_cooldown`）；
-- 最多领 **8** 道题（`checkin_captcha_daily_limit`）；
+- 答错后要等 **3 分钟**才能再领题（`checkin_captcha_fail_cooldown`，单位秒，默认 180）；
+- 最多领 **5** 道题（`checkin_captcha_daily_limit`）；
 - **连续答错 3 次**当天禁止签到，次日 0 点解除（`checkin_captcha_fail_ban`）。答对会清零连错次数。
 
 以上都是 `BREAK配置` 热参数，填 0 表示不限。
