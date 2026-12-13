@@ -1,7 +1,7 @@
 # Season Pass & New Games
 
 ::: tip In one sentence
-A cross-group quarterly **Lv.1–Lv.120 Season Pass** synced in real time between QQ and the AWMC Forum, paired with two new games: solo/co-op **Maimai Roguelike Tower** and strategic territory clash **Maimai Bingo**. Daily check-ins, official group chat, Bot lookups, and mini-games all feed your Season Pass to unlock BREAK, bonus cards, and 6 tiers of seasonal limited titles up to the rainbow "Max Doctor" title.
+A cross-group quarterly **Lv.1–Lv.120 Season Pass** synced in real time between QQ and the AWMC Forum, paired with three new games: solo/co-op **Maimai Roguelike Tower**, strategic territory clash **Maimai Bingo**, and 3×3 cross-axis puzzle **Fill Mai 9-Grid (填Mai 9格)**. Daily check-ins, official group chat, Bot lookups, and mini-games all feed your Season Pass to unlock BREAK, bonus cards, and 6 tiers of seasonal limited titles up to the rainbow "Max Doctor" title.
 :::
 
 ::: info Before you start
@@ -37,7 +37,7 @@ The curve adopts an **Arknights-style 6-stage progression**: fast early unlocks 
 
 ---
 
-## 2. How to Earn Season EXP (7 Core Sources)
+## 2. How to Earn Season EXP (8 Core Sources)
 
 Check-ins, chatting, score lookups, visiting the forum, and playing mini-games award Season EXP automatically with no sign-up required. Each source has its own daily cap so you can mix and match activities at your own pace.
 
@@ -49,6 +49,7 @@ Check-ins, chatting, score lookups, visiting the forum, and playing mini-games a
 | **Guessing Games** | `guess` | Play text guess / jacket / audio / chart / MV / Guess Rating / Letter Board / maidle / Werewolf / B50 Impostor / Extreme Two-Choice / 20 Questions | **+15** / match | 105 |
 | **Roguelike Tower** | `tower` | Settle a solo or co-op Tower climb: **floors cleared × 5 EXP**, plus **+10 EXP** bonus for cashing out safely (`见好就收`) | Floors × 5<br>(+10 safe cash-out) | 100 |
 | **Maimai Bingo** | `bingo` | Complete a 3×3 or 4×4 Red-vs-Blue Bingo match | **+25** / match | 100 |
+| **Fill Mai 9-Grid** | `grid9` | Play the 3×3 cross-axis puzzle (group co-op or DM solo): **+25 EXP** on full 9/9 clear, or **+10 EXP** when ending with ≥ 3 cells filled | Clear **+25**<br>(≥3 cells +10) | 100 |
 | **Forum Web Interaction** | `forum` | Log in to the AWMC Forum ([bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)) to view the Season Pass page | **+20** / day | 20 |
 
 ::: tip Effortless Daily 300 EXP Route
@@ -189,6 +190,37 @@ A strategic **Red-vs-Blue** song-knowledge territory clash (1v1 or group teams) 
 
 ---
 
+### 4.3 Fill Mai 9-Grid (填Mai 9格) {#grid9}
+
+An Immaculate Grid–inspired **3×3 cross-axis song puzzle** where every match generates a fresh randomized board—play as many rounds per day as you like! Supports **group co-op** (shared 6 hearts, sharing the group game lock) and **DM solo** (play anytime without a group lock).
+
+- **3 Modes**:
+  - `填9格` (Normal): mixed cross-axis conditions (≥ 6 valid songs per cell);
+  - `填9格 谱师` (Charter Special): 3 rows are famous charters (Expert/Master/Re:MASTER credits) × 3 column traits;
+  - `填9格 困难` (Hard): stricter combinations including specific versions and narrower constants (≥ 2 valid songs per cell) with higher clear rewards.
+- **Deadlock-Free Grid & 6 Hearts**:
+  - Every cell must satisfy **both** its row and column conditions; bipartite maximum matching guarantees 9 distinct song titles can fill the entire board.
+  - Each match starts with **6 hearts**: wrong answers lose 1 heart and pinpoint whether the row or column failed; unknown songs, duplicate titles (SD/DX variants share title dedup), and occupied cells do not cost hearts. Idle matches auto-reveal after 180 seconds.
+- **Rarity Scoring & Official QQ Buttons**:
+  - Blends Diving-Fish play-count rarity with historical per-pair pick rarity (`0%–99%` per cell, max **900** per board). Unfilled cells reveal candidate counts and sample answers when the match ends.
+  - On official QQ, active boards attach **one-tap cell prefill buttons** (`填 1 (A1)`–`填 9 (C3)`) directly beneath the image, plus one-tap cell selection when `填 <song>` fits multiple empty cells.
+- **Rewards & Season Pass**:
+  - Default clear payout: **25 BREAK (Normal) / 30 BREAK (Charter) / 35 BREAK (Hard)**, plus **+10 BREAK** when total rarity ≥ 675 (daily cap **100 BREAK/player**).
+  - Awards **+25 Season EXP** on full 9/9 clear, or **+10 Season EXP** when ending with ≥ 3 cells filled (up to 100/day).
+
+#### Fill Mai 9-Grid Commands
+
+| Command | Aliases | Description |
+|---------|---------|-------------|
+| `填9格 [普通\|谱师\|困难]` | `舞萌9格`, `填mai9格`, `maigrid` | Start a fresh random 3×3 board (group co-op or DM solo), or resend the active board |
+| `<cell> <song/alias/#ID>` | `填 <cell> <song>` | Fill a cell (`1–9` or `A1–C3`, e.g. `5 潘多拉` / `B2 #834`) |
+| `填 <song/alias/#ID>` | — | Auto-fills if uniquely matching 1 empty cell; otherwise prompts eligible cells with quick buttons |
+| `结束9格` | `放弃9格`, `重置9格` | End early and reveal candidate counts & sample answers for unfilled cells |
+| `9格榜 [全服]` | `稀有度排行` | View group or server-wide best rarity score & clear leaderboard |
+| `9格帮助` | `填9格帮助` | View rules and command format |
+
+---
+
 ## 5. Admin Hot-Config Reference (`BREAK配置`)
 
 Plugin admins can hot-edit these keys via `BREAK配置 <key> <value>` without restarting:
@@ -211,6 +243,13 @@ Plugin admins can hot-edit these keys via `BREAK配置 <key> <value>` without re
 | **Maimai Bingo** | `bingo_win_break_3x3` | `30` | 3×3 win reward per winning player (BREAK) |
 | **Maimai Bingo** | `bingo_win_break_4x4` | `40` | 4×4 win reward per winning player (BREAK) |
 | **Maimai Bingo** | `bingo_draw_break` | `10` | Draw reward per player (BREAK) |
+| **Fill Mai 9-Grid** | `grid9_mode` | `off` | Mode switch: `off` / `beta` / `on` |
+| **Fill Mai 9-Grid** | `grid9_beta_users` | `""` | Beta allowlist QQ numbers |
+| **Fill Mai 9-Grid** | `grid9_daily_break_cap` | `100` | Daily 9-Grid BREAK reward cap per player |
+| **Fill Mai 9-Grid** | `grid9_clear_break_normal` | `25` | Normal mode clear reward (BREAK) |
+| **Fill Mai 9-Grid** | `grid9_clear_break_charter` | `30` | Charter Special clear reward (BREAK) |
+| **Fill Mai 9-Grid** | `grid9_clear_break_hard` | `35` | Hard mode clear reward (BREAK) |
+| **Fill Mai 9-Grid** | `grid9_rarity_bonus_break` | `10` | Bonus BREAK when clearing with total rarity ≥ 675 |
 
 ---
 

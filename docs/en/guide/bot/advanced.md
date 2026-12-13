@@ -1062,6 +1062,24 @@ A strategic red-vs-blue territory game (1v1 or group teams) on a deadlock-checke
 - **Gameplay**: On your team's turn, send `<cell> <song/alias/#ID>` to claim a cell, or just `<song/alias/#ID>` for smart cell selection (completing a line > blocking opponent > center). Songs cannot be reused; first team to complete a line wins.
 - **Config (`break_config`)**: Hot-configurable via `bingo_mode`, `bingo_beta_users`, `bingo_daily_break_cap` (120), `bingo_win_break_3x3` (30), `bingo_win_break_4x4` (40), and `bingo_draw_break` (10).
 
+### 2.21 Fill Mai 9-Grid (填Mai 9格) {#grid9}
+
+::: tip Full Guide
+See **[Season Pass & New Games · Fill Mai 9-Grid](/en/guide/bot/season-pass#grid9)** for the 3 modes, rarity scoring, interactive QQ buttons, and Season Pass EXP rules.
+:::
+
+An Immaculate Grid–style 3×3 cross-axis song puzzle generating a fresh random board every match (unlimited plays/day). Supports **group co-op** (shared 6 hearts, sharing the group game lock) and **DM solo**.
+
+| Command | Description |
+|------|------|
+| `填9格 [普通\|谱师\|困难]` / `舞萌9格` / `maigrid` | Start a new random 3×3 board (or resend the active board) |
+| `<cell> <song/alias/#ID>` / `填 <song>` | Fill a cell (`1–9` or `A1–C3`; official QQ attaches cell-prefill buttons) |
+| `结束9格` / `放弃9格` | End early and reveal candidate counts & sample answers |
+| `9格榜 [全服]` / `稀有度排行` | Group or server-wide best rarity score & clear leaderboard |
+| `9格帮助` | Rules and command format |
+
+- **Rewards & Config (`break_config`)**: Clear rewards default to 25 (Normal) / 30 (Charter) / 35 (Hard) BREAK (+10 when total rarity ≥ 675, daily cap 100 BREAK) plus +25 Season Pass EXP (+10 when ending with ≥ 3 cells filled). Hot-configurable via `grid9_mode`, `grid9_beta_users`, `grid9_daily_break_cap`, `grid9_clear_break_normal`, `grid9_clear_break_charter`, `grid9_clear_break_hard`, and `grid9_rarity_bonus_break`.
+
 ---
 
 ## Contact & Feedback
