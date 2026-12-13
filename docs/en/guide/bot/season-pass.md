@@ -49,7 +49,7 @@ Check-ins, chatting, score lookups, visiting the forum, and playing mini-games a
 | **Guessing Games** | `guess` | Play text guess / jacket / audio / chart / MV / Guess Rating / Letter Board / maidle / Werewolf / B50 Impostor / Extreme Two-Choice / 20 Questions | **+15** / match | 105 |
 | **Roguelike Tower** | `tower` | Settle a solo or co-op Tower climb: **floors cleared × 5 EXP**, plus **+10 EXP** bonus for cashing out safely (`见好就收`) | Floors × 5<br>(+10 safe cash-out) | 100 |
 | **Maimai Bingo** | `bingo` | Complete a 3×3 or 4×4 Red-vs-Blue Bingo match | **+25** / match | 100 |
-| **Forum Web Interaction** | `forum` | Log in to the AWMC Forum ([bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)) to view the Season Pass page or check in on web | **+20** / day | 60 |
+| **Forum Web Interaction** | `forum` | Log in to the AWMC Forum ([bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)) to view the Season Pass page | **+20** / day | 20 |
 
 ::: tip Effortless Daily 300 EXP Route
 You do not need to grind a single mode—combining everyday activity hits **300 EXP** smoothly:

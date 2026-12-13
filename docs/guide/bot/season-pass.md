@@ -49,7 +49,7 @@
 | **猜歌系列** | `guess` | 参与猜歌 / 猜曲绘 / 猜曲子 / 猜谱面 / 猜 MV / 猜 Rating / 开字母 / maidle / 狼人杀 / B50 找内鬼 / 极限二选一 / 20 问 | **+15** / 局 | 105 |
 | **舞萌肉鸽爬塔** | `tower` | 单人或组队爬塔结算，按 **通关层数 × 5 EXP** 发放；主动安全 `见好就收` 额外 **+10 EXP** | 通关层数 × 5<br>（见好就收 +10） | 100 |
 | **舞萌 Bingo** | `bingo` | 完成一局 3×3 / 4×4 红蓝 Bingo 对局 | **+25** / 局 | 100 |
-| **论坛网页互动** | `forum` | 登录 AWMC 论坛（[bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)）浏览通行证页或网页签到 | **+20** / 天 | 60 |
+| **论坛网页互动** | `forum` | 登录 AWMC 论坛（[bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)）浏览通行证页自动领取 | **+20** / 天 | 20 |
 
 ::: tip 日常无痛拿满每日 300 EXP 推荐路线
 不需要硬肝单一玩法，按日常习惯顺手组合就能轻松打满 **300 EXP**：
