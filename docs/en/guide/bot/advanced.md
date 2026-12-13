@@ -1002,6 +1002,10 @@ Included with check-in, once per Beijing calendar day. This differs from the 24-
 
 ### 2.18 Quarterly Season Pass {#season-pass}
 
+::: tip Full Guide
+See the dedicated page **[Season Pass & New Games](/en/guide/bot/season-pass)** for the 120-level EXP curve, all 7 EXP sources, daily 300 EXP tips, title sync, and admin config keys.
+:::
+
 Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine check-ins, guessing games, Roguelike Tower, and Bingo into a cross-group **Lv.1–Lv.120** Arknights-style progressive Season Pass (25,000 EXP total, 6 seasonal titles up to rainbow Max Doctor).
 
 | Command | Description |
@@ -1016,6 +1020,10 @@ Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine chec
 - **Config**: Disabled by default; admins configure `season_pass_mode` (`off` / `beta` / `on`), `season_pass_beta_users`, and `season_pass_daily_cap` (default 300 EXP/day, 1,800 EXP/week).
 
 ### 2.19 Roguelike Tower (舞萌肉鸽爬塔) {#tower}
+
+::: tip Full Guide
+See **[Season Pass & New Games · Maimai Roguelike Tower](/en/guide/bot/season-pass#tower)** for Co-op bonuses, all 12 question types, relics, and Season Pass EXP details.
+:::
 
 A Push-Your-Luck climb supporting both **solo play anytime** (group or DM) and **2–4 player group Co-op** (`组队爬塔`) without holding the group game lock.
 
@@ -1035,6 +1043,10 @@ A Push-Your-Luck climb supporting both **solo play anytime** (group or DM) and *
 - **Config (`break_config`)**: Hot-configurable via `tower_mode`, `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost` (50), `tower_daily_reward_cap` (1000), `tower_decision_timeout` (90), and `tower_answer_timeout_grace` (10).
 
 ### 2.20 Maimai Bingo (舞萌 Bingo 抢地盘) {#bingo}
+
+::: tip Full Guide
+See **[Season Pass & New Games · Maimai Bingo](/en/guide/bot/season-pass#bingo)** for deadlock-free board generation, smart cell selection, and reward rules.
+:::
 
 A strategic red-vs-blue territory game (1v1 or group teams) on a deadlock-checked 3×3 or 4×4 trait board, sharing the group game session lock.
 

@@ -1030,6 +1030,10 @@ BOT 对 QQ 的拍一拍会做出反馈。若 BOT 是管理，可能触发随机�
 
 ### 2.19 季度赛季通行证 {#season-pass}
 
+::: tip 完整指南
+赛季经验 7 大获取途径、120 级曲线与日常 300 EXP 攻略、6 档称号佩戴及热配置速查，见独立专题页：**[赛季通行证与新玩法](/guide/bot/season-pass)**。
+:::
+
 复用现有季度赛季节奏（`YYYY-S1`～`S4`），将群内猜歌、肉鸽爬塔、Bingo 抢地盘与每日签到等活跃行为汇入跨群通用的 **Lv.1～Lv.120（明日方舟式分段渐进曲线）** 个人通行证。
 
 | 指令 | 说明 |
@@ -1045,6 +1049,10 @@ BOT 对 QQ 的拍一拍会做出反馈。若 BOT 是管理，可能触发随机�
 - **热配置**：默认关闭，管理员通过 `BREAK配置` 调整 `season_pass_mode`（`off` / `beta` / `on`）、`season_pass_beta_users`、`season_pass_daily_cap`。
 
 ### 2.20 舞萌肉鸽爬塔 {#tower}
+
+::: tip 完整指南
+组队加成、12 类题型、肉鸽遗物与通行证经验联动详解，见 **[赛季通行证与新玩法 · 舞萌肉鸽爬塔](/guide/bot/season-pass#tower)**。
+:::
 
 支持**单人随时开塔**（群聊/私聊均可）与**群聊 2～4 人组队合作爬塔**，不占用群游戏互斥锁（不影响群内猜歌/狼人杀/Bingo）的 Push-Your-Luck 闯关游戏。
 
@@ -1065,6 +1073,10 @@ BOT 对 QQ 的拍一拍会做出反馈。若 BOT 是管理，可能触发随机�
 - **防刷与 `break_config` 热配置**：单日爬塔净收益上限默认 **1000 BREAK**；结算自动计入赛季通行证经验。管理员可在 `break_config` 热调 `tower_mode`、`tower_beta_users`、`tower_free_daily`、`tower_ticket_cost`、`tower_daily_reward_cap`、`tower_decision_timeout`、`tower_answer_timeout_grace`。
 
 ### 2.21 舞萌 Bingo 抢地盘 {#bingo}
+
+::: tip 完整指南
+防死局词条、智能选格优先级、奖励与通行证联动详解，见 **[赛季通行证与新玩法 · 舞萌 Bingo 抢地盘](/guide/bot/season-pass#bingo)**。
+:::
 
 2 人单挑或全群红蓝双队对抗的策略版猜歌，与群内其他猜歌/狼人杀/maidle 共享会话互斥锁。
 
