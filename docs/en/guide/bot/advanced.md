@@ -1002,7 +1002,7 @@ Included with check-in, once per Beijing calendar day. This differs from the 24-
 
 ### 2.18 Quarterly Season Pass {#season-pass}
 
-Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine check-ins, guessing games, Roguelike Tower, and Bingo into a cross-group **Lv.1–Lv.30** Season Pass.
+Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine check-ins, guessing games, Roguelike Tower, and Bingo into a cross-group **Lv.1–Lv.120** Arknights-style progressive Season Pass (25,000 EXP total, 6 seasonal titles up to rainbow Max Doctor).
 
 | Command | Description |
 |------|------|
@@ -1013,7 +1013,7 @@ Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine chec
 | `赛季结算 [season] [强制]` | **Plugin admin**: settle permanent honor titles for top 3 server-wide and eligible group #1 players (also runs automatically on day 1 of each quarter at 00:10 UTC+8) |
 
 - **Title sync & forum configuration**: Equipped achievement titles, seasonal titles, and forum banners automatically sync to **B50, 我的AWMC, Version Summary, and Floor** cards (works even without a bound forum account). To edit title equipment, card display settings, or view the full 30-tier track, use the **Forum AWMC page**.
-- **Config**: Disabled by default; admins configure `season_pass_mode` (`off` / `beta` / `on`), `season_pass_beta_users`, and `season_pass_daily_cap` (default 200 EXP/day).
+- **Config**: Disabled by default; admins configure `season_pass_mode` (`off` / `beta` / `on`), `season_pass_beta_users`, and `season_pass_daily_cap` (default 300 EXP/day, 1,800 EXP/week).
 
 ### 2.19 Roguelike Tower (舞萌肉鸽爬塔) {#tower}
 
@@ -1021,15 +1021,15 @@ A solo, anytime Push-Your-Luck climb that does **not** hold the group game lock 
 
 | Command | Description |
 |------|------|
-| `爬塔` / `舞萌爬塔` | Start a solo climb (group or DM; 2 free runs/day by default, then 30 BREAK/ticket) |
+| `爬塔` / `舞萌爬塔` | Start a solo climb (group or DM; 2 free runs/day by default, then 50 BREAK/ticket) |
 | `继续爬` / `下一层` | Push to the next floor for a bigger pot (wrong answer without a shield busts the pot) |
 | `见好就收` | Cash out the current BREAK pot safely |
 | `放弃爬塔` / `退出爬塔` | Abandon the active climb |
 | `爬塔榜` | Seasonal highest-floor ranking |
 | `爬塔帮助` | Rules, relics, and question types |
 
-- **6 local chart question types**: Higher/Lower on Master constant, BPM, or Master note count, plus 4-choice genre, version, and cropped jacket identification. Clearing every 3 floors grants a random relic (Shield, Pot Boost, Guarantee Contract, or Eliminator).
-- **Config**: Disabled by default; admins configure `tower_mode` (`off` / `beta` / `on`), `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost`, and `tower_daily_reward_cap` (default 300 BREAK net/day).
+- **10 local chart question types**: Higher/Lower on Master constant, BPM, Master note count, or Break count, plus 4-choice genre, version, artist, Master charter, exact Master constant, and cropped jacket identification. Clearing every 4 floors grants a random relic (Shield, Pot Boost +25% up to +80, Guarantee Contract 35%→50%, or Eliminator). Active runs auto-cashout or refund floor-1 tickets on server restart/crash.
+- **Config**: Disabled by default; admins configure `tower_mode` (`off` / `beta` / `on`), `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost` (default 50), and `tower_daily_reward_cap` (default 1000 BREAK net/day).
 
 ### 2.20 Maimai Bingo (舞萌 Bingo 抢地盘) {#bingo}
 
