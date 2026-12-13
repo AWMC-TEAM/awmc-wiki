@@ -1017,19 +1017,22 @@ Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine chec
 
 ### 2.19 Roguelike Tower (舞萌肉鸽爬塔) {#tower}
 
-A solo, anytime Push-Your-Luck climb that does **not** hold the group game lock (can run alongside group guessing games or Werewolf).
+A Push-Your-Luck climb supporting both **solo play anytime** (group or DM) and **2–4 player group Co-op** (`组队爬塔`) without holding the group game lock.
 
 | Command | Description |
 |------|------|
 | `爬塔` / `舞萌爬塔` | Start a solo climb (group or DM; 2 free runs/day by default, then 50 BREAK/ticket) |
+| `组队爬塔` / `加入爬塔` / `出发爬塔` | Group 2–4 player Co-op climb (+15%/+25%/+35% pot bonus, full payout per player, rotating active responder) |
+| `帮答 <option>` / `救援 <option>` | Co-op teammate rescue (1 charge per player per run) to answer on the active responder's behalf |
+| `退出组队爬塔` / `取消组队爬塔` | Leave recruiting party (leader leaving cancels room) |
 | `继续爬` / `下一层` | Push to the next floor for a bigger pot (wrong answer without a shield busts the pot) |
 | `见好就收` | Cash out the current BREAK pot safely |
-| `放弃爬塔` / `退出爬塔` | Abandon the active climb |
+| `放弃爬塔` / `退出爬塔` | Abandon the active climb (leader only in Co-op) |
 | `爬塔榜` | Seasonal highest-floor ranking |
 | `爬塔帮助` | Rules, relics, and question types |
 
-- **10 local chart question types**: Higher/Lower on Master constant, BPM, Master note count, or Break count, plus 4-choice genre, version, artist, Master charter, exact Master constant, and cropped jacket identification. Clearing every 4 floors grants a random relic (Shield, Pot Boost +25% up to +80, Guarantee Contract 35%→50%, or Eliminator). Active runs auto-cashout or refund floor-1 tickets on server restart/crash.
-- **Config**: Disabled by default; admins configure `tower_mode` (`off` / `beta` / `on`), `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost` (default 50), and `tower_daily_reward_cap` (default 1000 BREAK net/day).
+- **12 local chart question types**: Knowledge-focused (~84% 4-choice: song alias, artist, song-by-artist, Master charter, exact Master constant, cropped jacket, version, genre) plus 4 non-consecutive Higher/Lower comparisons. Timers are **30–45s** starting only after image delivery (with a built-in network grace buffer). Active runs auto-cashout or refund floor-1 tickets on server restart/crash.
+- **Config (`break_config`)**: Hot-configurable via `tower_mode`, `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost` (50), `tower_daily_reward_cap` (1000), `tower_decision_timeout` (90), and `tower_answer_timeout_grace` (10).
 
 ### 2.20 Maimai Bingo (舞萌 Bingo 抢地盘) {#bingo}
 
@@ -1044,8 +1047,8 @@ A strategic red-vs-blue territory game (1v1 or group teams) on a deadlock-checke
 | `bingo榜 [全服]` | Group or server-wide Bingo win ranking |
 | `bingo帮助` | Rules and move format |
 
-- **Gameplay**: On your team's turn, send `<cell> <song/alias/#ID>` to claim a cell, or just `<song/alias/#ID>` for smart cell selection (completing a line > blocking opponent > center). Songs cannot be reused; first team to complete a line wins (30 BREAK for 3×3, 40 BREAK for 4×4, 10 BREAK draw, capped at 120 BREAK/day per player).
-- **Config**: Disabled by default; admins configure `bingo_mode` (`off` / `beta` / `on`) and `bingo_beta_users`.
+- **Gameplay**: On your team's turn, send `<cell> <song/alias/#ID>` to claim a cell, or just `<song/alias/#ID>` for smart cell selection (completing a line > blocking opponent > center). Songs cannot be reused; first team to complete a line wins.
+- **Config (`break_config`)**: Hot-configurable via `bingo_mode`, `bingo_beta_users`, `bingo_daily_break_cap` (120), `bingo_win_break_3x3` (30), `bingo_win_break_4x4` (40), and `bingo_draw_break` (10).
 
 ---
 
