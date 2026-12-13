@@ -138,6 +138,7 @@ export default defineConfig({
                 { text: 'Phigros 查分', link: '/guide/bot/phigros' },
                 { text: '炒 BREAK 股市', link: '/guide/bot/stock' },
                 { text: '年度回顾与成就墙', link: '/guide/bot/annual' },
+                { text: '🎄 圣诞树与装扮衣柜', link: '/guide/bot/wardrobe' },
                 { text: '邀请推广与新人福利', link: '/guide/bot/invite' },
                 { text: '授权获取', link: '/guide/bot/verify'},
                 { text: '群管理后台', link: '/guide/bot/group-console'},
