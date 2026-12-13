@@ -1000,6 +1000,53 @@ Checking in on the same day grants the configured shared bonus (default 2 BREAK 
 
 Included with check-in, once per Beijing calendar day. This differs from the 24-hour BREAK check-in cooldown. Repeats are allowed by default with no repeat-streak pity; admins can adjust `piggy_enabled`, `piggy_duplicate_cap_percent` and `piggy_duplicate_pity`. These viewing commands do not introduce another draw fee.
 
+### 2.18 Quarterly Season Pass {#season-pass}
+
+Reuses the existing quarterly season schedule (`YYYY-S1`–`S4`) to combine check-ins, guessing games, Roguelike Tower, and Bingo into a cross-group **Lv.1–Lv.30** Season Pass.
+
+| Command | Description |
+|------|------|
+| `赛季` / `通行证` / `赛季通行证` | View your current Season Pass progress card and nearby tier rewards |
+| `领赛季奖励 [level]` / `一键领赛季奖励` | Claim a specific level or all unlocked rewards (BREAK, PASS / Double / FREEDOM cards, seasonal titles) |
+| `赛季排行` / `赛季等级榜` | Server-wide Season Pass level ranking |
+| `赛季称号 [name\|取消]` | View, equip, or unequip earned seasonal titles |
+| `赛季结算 [season] [强制]` | **Plugin admin**: settle permanent honor titles for top 3 server-wide and eligible group #1 players (also runs automatically on day 1 of each quarter at 00:10 UTC+8) |
+
+- **Title sync & forum configuration**: Equipped achievement titles, seasonal titles, and forum banners automatically sync to **B50, 我的AWMC, Version Summary, and Floor** cards (works even without a bound forum account). To edit title equipment, card display settings, or view the full 30-tier track, use the **Forum AWMC page**.
+- **Config**: Disabled by default; admins configure `season_pass_mode` (`off` / `beta` / `on`), `season_pass_beta_users`, and `season_pass_daily_cap` (default 200 EXP/day).
+
+### 2.19 Roguelike Tower (舞萌肉鸽爬塔) {#tower}
+
+A solo, anytime Push-Your-Luck climb that does **not** hold the group game lock (can run alongside group guessing games or Werewolf).
+
+| Command | Description |
+|------|------|
+| `爬塔` / `舞萌爬塔` | Start a solo climb (group or DM; 2 free runs/day by default, then 30 BREAK/ticket) |
+| `继续爬` / `下一层` | Push to the next floor for a bigger pot (wrong answer without a shield busts the pot) |
+| `见好就收` | Cash out the current BREAK pot safely |
+| `放弃爬塔` / `退出爬塔` | Abandon the active climb |
+| `爬塔榜` | Seasonal highest-floor ranking |
+| `爬塔帮助` | Rules, relics, and question types |
+
+- **6 local chart question types**: Higher/Lower on Master constant, BPM, or Master note count, plus 4-choice genre, version, and cropped jacket identification. Clearing every 3 floors grants a random relic (Shield, Pot Boost, Guarantee Contract, or Eliminator).
+- **Config**: Disabled by default; admins configure `tower_mode` (`off` / `beta` / `on`), `tower_beta_users`, `tower_free_daily`, `tower_ticket_cost`, and `tower_daily_reward_cap` (default 300 BREAK net/day).
+
+### 2.20 Maimai Bingo (舞萌 Bingo 抢地盘) {#bingo}
+
+A strategic red-vs-blue territory game (1v1 or group teams) on a deadlock-checked 3×3 or 4×4 trait board, sharing the group game session lock.
+
+| Command | Description |
+|------|------|
+| `舞萌bingo [3x3\|4x4]` / `bingo [3x3\|4x4]` | Open a Bingo match (default 3×3) and start team sign-up |
+| `加入bingo` / `加入红队` / `加入蓝队` | Join the match (auto-balanced or chosen team) |
+| `开始bingo` | Start early once both teams have at least 1 player |
+| `结束bingo` / `重置bingo` | End the match and release the group game lock |
+| `bingo榜 [全服]` | Group or server-wide Bingo win ranking |
+| `bingo帮助` | Rules and move format |
+
+- **Gameplay**: On your team's turn, send `<cell> <song/alias/#ID>` to claim a cell, or just `<song/alias/#ID>` for smart cell selection (completing a line > blocking opponent > center). Songs cannot be reused; first team to complete a line wins (30 BREAK for 3×3, 40 BREAK for 4×4, 10 BREAK draw, capped at 120 BREAK/day per player).
+- **Config**: Disabled by default; admins configure `bingo_mode` (`off` / `beta` / `on`) and `bingo_beta_users`.
+
 ---
 
 ## Contact & Feedback

@@ -203,8 +203,9 @@ arcade results are authoritative".
 | Command | Description |
 |---|---|
 | `AWMC签到` / `签到` | Check in; available again 24 h after the last successful check-in |
-| `我的AWMC` | View BREAK, check-in streak, call stats, recent transactions, invoice success/failure rate and `returnCode=0` stats |
+| `我的AWMC` | View BREAK, check-in streak, call stats, recent transactions, Season Pass mini progress bar, synced titles, invoice success/failure rate and `returnCode=0` stats (edit title & card display on the forum AWMC page) |
 | `AWMC帮助` | View pricing and reward details |
+| `赛季` / `通行证` / `领赛季奖励 [level]` / `赛季排行` / `赛季称号` | Quarterly Season Pass (`YYYY-S1`–`S4`, off by default); earn cross-group EXP from check-in and games to claim BREAK, cards, and seasonal titles; manage titles and full rewards on the forum AWMC page. See [Quarterly Season Pass](/en/guide/bot/advanced#season-pass) |
 | `转账BREAK @用户 数量` | Transfer BREAK |
 | `BREAK抽奖 [1-1000]` | Lottery; default 2 BREAK per draw |
 | `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets |
@@ -420,6 +421,7 @@ The following commands are limited to the Bot's super admins or plugin admins:
 | `自动更新状态` / `mai自动更新状态` | View pre-query automatic updates: mode, beta percentage and allowlist size, stale-data threshold, daily limit, trigger window, maximum wait, whether the no-QR allowance is sufficient, circuit-breaker state, and today's trigger count |
 | `全服发放 <BREAK amount / card type duration> <reason>` | Server-wide grant of BREAK or cards; previews the recipient count first, then send `全服发放 确认 <batch id>` within 5 minutes to credit; `取消` / `查询` also exist; already-credited users are not paid twice |
 | `boss结算 [period]` | Preview and freeze the server-wide Boss settlement roster for that period; `boss结算 确认 [period]` credits; resending after an interruption resumes the payout |
+| `赛季结算 [season] [强制]` | Manually settle permanent honor titles for a finished quarterly season (defaults to previous season); settling an active or future season requires explicit `强制` |
 | `查图模型配置` | View or modify the image-query vision model config: `开` / `关` / `URL <address>` / `模型 <name>` / `key <secret>` / `清空` (unset fields fall back to the critique model config) |
 | `刷新更新预告` | Immediately re-fetch the official release book and refresh the update-preview cache (ignoring the once-per-day limit) |
 | `mai配额重置` | Clear every quota window's usage (with a hot reload) |
