@@ -7,7 +7,7 @@ A cross-group quarterly **Lv.1–Lv.120 Season Pass** synced in real time betwee
 ::: info Before you start
 - **Account prerequisite**: Accept the Terms of Service and bind your account first (official QQ users must complete [qbind](/en/guide/bot/intro#viii-forum-account-binding-qbind)).
 - **Forum web sync**: Sign in to the AWMC Forum and visit **[Season Pass](https://bbs.wmc.pub/awmc/season-pass)** to browse all 120 tiers and claim rewards in one click, or open **[Title & Display Settings](https://bbs.wmc.pub/account/awmc-titles)** to equip titles and sync them to Bot score cards.
-- **Hot configuration**: Season Pass, Roguelike Tower, and Bingo are toggled and tuned live by admins via `BREAK配置` (all default to `off` in source). Numbers on this page are default values; live Bot replies take precedence.
+- **Values note**: Rewards and caps listed here are the standard defaults; live Bot replies always take precedence.
 :::
 
 [[toc]]
@@ -33,13 +33,13 @@ The curve adopts an **Arknights-style 6-stage progression**: fast early unlocks 
 
 - **Daily total EXP cap**: **300 EXP / day** by default (resets at 00:00 UTC+8).
 - **Weekly soft cap**: **1,800 EXP / week** by default (6× the daily cap), so missing a day does not punish steady players.
-- Admins can hot-adjust the daily cap via `BREAK配置 season_pass_daily_cap <value>` (the weekly soft cap scales with it automatically).
+- Daily and weekly caps may be tuned during seasonal events; refer to live Bot and forum displays for current values.
 
 ---
 
 ## 2. How to Earn Season EXP (7 Core Sources)
 
-Check-ins, chatting, score lookups, visiting the forum, and playing mini-games award Season EXP automatically with no sign-up required. Each source also has an independent daily cap to prevent farming abuse.
+Check-ins, chatting, score lookups, visiting the forum, and playing mini-games award Season EXP automatically with no sign-up required. Each source has its own daily cap so you can mix and match activities at your own pace.
 
 | Source | Key | How to Earn | EXP per Trigger | Source Daily Cap |
 |--------|-----|-------------|-----------------|------------------|
