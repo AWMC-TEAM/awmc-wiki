@@ -67,7 +67,7 @@ function errorPage(reason) {
 <body><main><h1>这个链接用不了</h1><p>${escapeHtml(reason)}。可以直接去论坛看看。</p><a href="${DEFAULT_ORIGIN}/">打开 AWMC 论坛</a></main></body></html>`
   return new Response(body, {
     status: 400,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-AWMC-Go': '3' }
   })
 }
 
@@ -76,19 +76,8 @@ export function handle(request) {
   if (!result.ok) {
     return errorPage(result.reason)
   }
-  // EdgeOne 不接受空 body 的响应（返回 545 Error return from script），带一个兜底跳转页
-  const href = escapeHtml(result.location)
-  const body = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>正在前往 AWMC 论坛</title></head><body><p>正在前往 <a href="${href}">AWMC 论坛</a>…</p></body></html>`
-  return new Response(body, {
-    status: 302,
-    headers: {
-      Location: result.location,
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Robots-Tag': 'noindex',
-      'Referrer-Policy': 'no-referrer'
-    }
-  })
+  // EdgeOne 自己构造 302（new Response(..., {status: 302})）会报 545 Error return from script，用标准 Response.redirect
+  return Response.redirect(result.location, 302)
 }
 
 export function onRequestGet({ request }) {

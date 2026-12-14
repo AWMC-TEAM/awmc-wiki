@@ -33,7 +33,6 @@ test('响应：302 与 400 提示页', async () => {
   const ok = onRequestGet({ request: new Request(`${W}?to=/awmc/`) })
   assert.equal(ok.status, 302)
   assert.equal(ok.headers.get('Location'), 'https://bbs.wmc.pub/awmc/')
-  assert.equal(ok.headers.get('Cache-Control'), 'no-store')
   const bad = onRequestGet({ request: new Request(`${W}?to=https://evil.com/<b>`) })
   assert.equal(bad.status, 400)
   const html = await bad.text()
