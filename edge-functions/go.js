@@ -76,9 +76,18 @@ export function handle(request) {
   if (!result.ok) {
     return errorPage(result.reason)
   }
-  return new Response(null, {
+  // EdgeOne 不接受空 body 的响应（返回 545 Error return from script），带一个兜底跳转页
+  const href = escapeHtml(result.location)
+  const body = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>正在前往 AWMC 论坛</title></head><body><p>正在前往 <a href="${href}">AWMC 论坛</a>…</p></body></html>`
+  return new Response(body, {
     status: 302,
-    headers: { Location: result.location, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' }
+    headers: {
+      Location: result.location,
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      'Referrer-Policy': 'no-referrer'
+    }
   })
 }
 
