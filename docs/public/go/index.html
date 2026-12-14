@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>正在前往 AWMC 论坛</title>
+<!--
+  二维码中转：二维码印 https://wiki.awmc.team/go/?to=/路径 ，打开后直接跳到 https://bbs.wmc.pub/路径 。
+  只跳 AWMC 论坛域名（防钓鱼）；不带 to 去论坛首页；其余参数（如 utm）原样带过去。
+-->
+<script>
+(function () {
+  var HOME = 'https://bbs.wmc.pub/'
+  var HOSTS = { 'bbs.wmc.pub': 1, 'awmc.cc': 1, 'www.awmc.cc': 1 }
+  var q = new URLSearchParams(location.search)
+  var raw = (q.get('to') || q.get('u') || '').trim()
+  var target = null
+  try {
+    if (!raw) target = new URL(HOME)
+    else if (raw.charAt(0) === '/' && raw.charAt(1) !== '/' && raw.charAt(1) !== '\\') target = new URL(raw, HOME)
+    else target = new URL(raw)
+    if (!/^https?:$/.test(target.protocol) || !HOSTS[target.hostname.toLowerCase()] ||
+        target.username || target.password || target.port) target = null
+  } catch (e) { target = null }
+  if (target) {
+    target.protocol = 'https:'
+    q.forEach(function (v, k) {
+      if (k !== 'to' && k !== 'u' && !target.searchParams.has(k)) target.searchParams.append(k, v)
+    })
+    location.replace(target.toString())
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('msg').textContent = '这个链接用不了（只能跳转到 AWMC 论坛）。'
+    })
+  }
+})()
+</script>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;background:#f6f7fb;color:#2c2f45}main{max-width:340px;padding:28px;text-align:center}p{color:#6b6f85;line-height:1.6;margin:0 0 20px}a{display:inline-block;padding:10px 20px;border-radius:999px;background:#5b6cf0;color:#fff;text-decoration:none}</style>
+</head>
+<body><main><p id="msg">正在前往 AWMC 论坛…</p><a href="https://bbs.wmc.pub/">打开 AWMC 论坛</a></main></body>
+</html>
