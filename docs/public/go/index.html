@@ -5,11 +5,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>正在前往 AWMC 论坛</title>
+<title>前往 AWMC 论坛</title>
 <!--
-  二维码中转：二维码印 https://wiki.awmc.team/go/?to=/路径 ，打开后直接跳到 https://bbs.wmc.pub/路径 。
-  只跳 AWMC 论坛域名（防钓鱼）；不带 to 去论坛首页；其余参数（如 utm）原样带过去。
+  二维码中转：二维码印 https://wiki.awmc.team/go/?to=/路径 ，打开后跳到 https://bbs.wmc.pub/路径 。
+  - 只跳 AWMC 论坛域名（防钓鱼）；不带 to 去论坛首页；其余参数（如 utm）原样带过去。
+  - QQ / 微信 / TIM 内置浏览器会拦截论坛，这些环境不跳转，显示链接 + 复制按钮，引导用系统浏览器打开。
 -->
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;background:#f6f7fb;color:#2c2f45}
+main{width:100%;max-width:360px;padding:28px 22px;box-sizing:border-box;text-align:center}
+h1{font-size:19px;margin:0 0 10px}
+p{color:#6b6f85;line-height:1.7;margin:0 0 16px;font-size:14px}
+.url{display:block;word-break:break-all;background:#fff;border:1px solid #e2e4ee;border-radius:10px;padding:10px 12px;font-size:13px;color:#2c2f45;margin:0 0 14px;user-select:all;-webkit-user-select:all}
+.btn{display:block;width:100%;box-sizing:border-box;padding:12px 20px;border-radius:999px;border:0;background:#5b6cf0;color:#fff;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.ok{background:#2fa36b}
+.sub{margin-top:12px;font-size:13px}
+.sub a{color:#5b6cf0}
+.arrow{position:fixed;top:6px;right:14px;font-size:13px;color:#5b6cf0;text-align:right;line-height:1.5}
+.arrow b{display:block;font-size:26px;line-height:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="arrow" id="arrow" hidden><b>↗</b>点右上角 ··· <br>选「在浏览器打开」</div>
+<main>
+  <div id="going">
+    <h1>正在前往 AWMC 论坛…</h1>
+    <p>没有自动跳转的话，点下面的按钮。</p>
+    <a class="btn" id="goLink" href="https://bbs.wmc.pub/">打开 AWMC 论坛</a>
+  </div>
+  <div id="inapp" hidden>
+    <h1>请在浏览器中打开</h1>
+    <p id="inappTip">QQ 里打不开论坛。复制下面的链接，粘贴到手机浏览器（Safari / Chrome / 系统浏览器）打开；或点右上角 ··· 选「在浏览器打开」。</p>
+    <code class="url" id="url"></code>
+    <button class="btn" id="copy" type="button">复制链接</button>
+  </div>
+  <div id="bad" hidden>
+    <h1>这个链接用不了</h1>
+    <p>只能跳转到 AWMC 论坛。</p>
+    <a class="btn" href="https://bbs.wmc.pub/">打开 AWMC 论坛</a>
+  </div>
+</main>
 <script>
 (function () {
   var HOME = 'https://bbs.wmc.pub/'
@@ -24,20 +60,60 @@
     if (!/^https?:$/.test(target.protocol) || !HOSTS[target.hostname.toLowerCase()] ||
         target.username || target.password || target.port) target = null
   } catch (e) { target = null }
-  if (target) {
-    target.protocol = 'https:'
-    q.forEach(function (v, k) {
-      if (k !== 'to' && k !== 'u' && !target.searchParams.has(k)) target.searchParams.append(k, v)
-    })
-    location.replace(target.toString())
-  } else {
-    document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('msg').textContent = '这个链接用不了（只能跳转到 AWMC 论坛）。'
-    })
+
+  function $(id) { return document.getElementById(id) }
+  if (!target) {
+    $('going').hidden = true
+    $('bad').hidden = false
+    return
   }
+  target.protocol = 'https:'
+  q.forEach(function (v, k) {
+    if (k !== 'to' && k !== 'u' && !target.searchParams.has(k)) target.searchParams.append(k, v)
+  })
+  var href = target.toString()
+
+  // QQ / TIM / 微信 / QQ 空间 内置浏览器：不跳，引导复制到浏览器打开
+  var ua = navigator.userAgent || ''
+  var isWeChat = /MicroMessenger/i.test(ua)
+  var isQQ = /\bQQ\/\d|\bTIM\/\d|QQTheme|Qzone|V1_AND_SQ|V1_IPH_SQ/i.test(ua)
+  if (isWeChat || isQQ) {
+    $('going').hidden = true
+    $('inapp').hidden = false
+    $('arrow').hidden = false
+    $('url').textContent = href
+    if (isWeChat) $('inappTip').textContent = $('inappTip').textContent.replace('QQ 里', '微信里')
+    $('copy').onclick = function () {
+      var btn = this
+      function done(ok) {
+        btn.textContent = ok ? '已复制，去浏览器粘贴打开' : '复制失败，请长按上面的链接复制'
+        if (ok) btn.className = 'btn ok'
+      }
+      function fallback() {
+        var t = document.createElement('textarea')
+        t.value = href
+        t.setAttribute('readonly', '')
+        t.style.cssText = 'position:fixed;top:-1000px;opacity:0'
+        document.body.appendChild(t)
+        t.select()
+        t.setSelectionRange(0, href.length)
+        var ok = false
+        try { ok = document.execCommand('copy') } catch (e) { ok = false }
+        document.body.removeChild(t)
+        done(ok)
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(href).then(function () { done(true) }, fallback)
+      } else {
+        fallback()
+      }
+    }
+    return
+  }
+
+  $('goLink').href = href
+  location.replace(href)
 })()
 </script>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;background:#f6f7fb;color:#2c2f45}main{max-width:340px;padding:28px;text-align:center}p{color:#6b6f85;line-height:1.6;margin:0 0 20px}a{display:inline-block;padding:10px 20px;border-radius:999px;background:#5b6cf0;color:#fff;text-decoration:none}</style>
-</head>
-<body><main><p id="msg">正在前往 AWMC 论坛…</p><a href="https://bbs.wmc.pub/">打开 AWMC 论坛</a></main></body>
+</body>
 </html>
