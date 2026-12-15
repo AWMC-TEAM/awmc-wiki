@@ -42,9 +42,9 @@ features:
 <a class="r27-tile" href="/guide/release-27#player-profile"><img src="/images/release-27/profile.webp" width="720" height="1504" loading="lazy" decoding="async" alt="舞萌档案示例图"><b>舞萌档案</b><span>扫一次码，档案、搭档、集章卡、区域、段位、足迹都存下来。</span></a>
 <a class="r27-tile" href="/guide/release-27#rank-courses"><img src="/images/release-27/rank_course_shin.webp" width="720" height="1711" loading="lazy" decoding="async" alt="道场木牌风格的段位表示例图"><b>段位表</b><span>换成道场木牌样式，22 个段位一键切换。</span></a>
 <a class="r27-tile" href="/guide/release-27#favourite-tag"><img src="/images/release-27/song_fav.webp" width="900" height="1453" loading="lazy" decoding="async" alt="带收藏标签的单曲成绩页示例图"><b>收藏标签</b><span>游戏里收藏的歌，在成绩图上会带黄色「收藏」标。</span></a>
-<a class="r27-tile" href="/guide/release-27#one-code-update"><img src="/images/release-27/area.webp" width="720" height="975" loading="lazy" decoding="async" alt="我的区域示例图"><b>一键更新</b><span>一张二维码，成绩、PC 数、查分器和档案一起更新。</span></a>
+<a class="r27-tile" href="/guide/release-27#one-code-update"><img src="/images/release-27/one-code.webp" width="720" height="900" loading="lazy" decoding="async" alt="一张二维码同时更新搭档、集章卡、足迹、段位等档案页（示例数据）"><b>一键更新</b><span>一张二维码，成绩、PC 数、查分器和档案一起更新。</span></a>
 </div>
 
-<p class="r27-teaser-more"><a href="/guide/release-27">看完整的 27.02.00 说明 →</a>　<a href="/guide/bot/commands#新指令">新指令一览 →</a>　<a href="/guide/update">更新日志 →</a></p>
+<p class="r27-teaser-more"><a href="/guide/release-27">看完整的 27.02.00 说明 →</a><a href="/guide/bot/commands#新指令">新指令一览 →</a><a href="/guide/update">更新日志 →</a></p>
 
 </section>

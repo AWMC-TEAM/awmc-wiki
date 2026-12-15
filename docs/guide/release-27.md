@@ -6,7 +6,7 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 <div class="r27-page">
 
 <header class="r27-masthead">
-<img class="logo" src="/images/release-27/circle-logo.webp" width="332" height="160" alt="舞萌 DX CiRCLE">
+<img class="logo" src="/images/release-27/circle-logo.webp?v=2" width="332" height="160" alt="舞萌 DX CiRCLE">
 <p class="ver">27.02.00</p>
 <p class="code">The Real 27 not 67</p>
 <p class="meta">2026/12/16 · 随舞萌 DX 2027（CiRCLE）上线。逐条更新记录见<a href="/guide/update">更新日志</a>，所有新指令见<a href="/guide/bot/commands#新指令">指令调用</a>。</p>
@@ -19,7 +19,7 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 
 - [舞萌档案](#player-profile)：扫一次码，六页档案存下来，之后随时看，不用再扫码。
 - [一键更新](#one-code-update)：一张二维码，成绩、PC 数、查分器和档案一起更新；新用户绑定与更新也只需一张码。
-- [查票和道具免扫码](#saved-reads)：已有存档时，`查票`、`mai状态` 里的票券和 `mai道具` 直接读存档，不用二维码也不扣 BREAK。
+- [查票、道具、预览免扫码](#saved-reads)：已有存档时，`查票`、`mai状态`、`mai预览`、`门状态`、`mai道具` 直接读存档，不用二维码也不扣 BREAK。
 - [段位表](#rank-courses)：换成道场木牌样式，2027 CiRCLE 课题 12/16 零点自动切换。
 - [收藏标签](#favourite-tag)：游戏里收藏的歌，在 B50 和单曲成绩页上带「收藏」标。
 - [聊天不再误触排名](#chat-quiet)：群里随口说「XX 排名」，Bot 不会再抢答。
@@ -84,6 +84,11 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 
 ## 一键更新 {#one-code-update}
 
+<figure class="r27-oneshot">
+<img src="/images/release-27/one-code.webp" width="720" height="900" loading="lazy" decoding="async" alt="一张二维码同时更新搭档、集章卡、足迹、段位等档案页">
+<figcaption>一张码，六页档案和成绩一起更新（示例数据）</figcaption>
+</figure>
+
 <ul class="r27-cmds new">
 <li><code>一键更新</code></li>
 <li><code>全部更新</code></li>
@@ -101,12 +106,14 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 - 二维码是敏感信息，群里发完请自己撤回，或者私聊发给 Bot。
 - 更新完成后，Bot 会给出六页档案的按钮。
 
-## 查票和道具免扫码 {#saved-reads}
+## 查票、道具、预览免扫码 {#saved-reads}
 
 <ul class="r27-cmds">
 <li><code>查票</code></li>
 <li><code>查票 刷新</code></li>
 <li><code>mai状态</code></li>
+<li><code>mai预览</code></li>
+<li><code>门状态</code></li>
 <li><code>mai道具</code></li>
 <li><code>更新道具</code></li>
 <li><code>mai道具 刷新</code></li>
@@ -115,12 +122,15 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 舞萌档案开放且账号已有存档（来自 `一键更新`、全量上传或上次扫码查询）时，下面这些查询会**直接读已保存的数据**，并在回复里注明数据时间——**不消耗二维码，也不扣 BREAK**：
 
 - `mai查票` / `查票`
-- `mai状态`（`mymai`）里的票券情况
+- `mai状态`（`mymai`）：账号信息和票券
+- `mai预览` / `预览`：昵称、Rating、段位、游玩次数等
+- `mai门状态` / `查门` / `门状态`：每扇门是否发现、有没有钥匙、是否通关
 - `mai道具` / `道具` / `我的库存`
 
 想要实时扫码看最新数据：
 
 - **查票**：发 `查票 刷新` 或 `mai查票 刷新`（按查票规则扫码并计费）。
+- **状态 / 预览 / 门状态**：发 `mai状态 刷新`、`预览 刷新`、`门状态 刷新`（扫码并按原规则计费）。
 - **查道具**：发 `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新`（按道具查询规则扫码并计费，同时更新已拥有收藏品列表）。
 
 刚执行过写入操作（`发票`、`mai改道具`、`mai全解锁` 或含道具/解锁的 `mai批量编辑`）后，Bot 会自动令对应的旧存档失效，避免显示过期的票券或道具数量。

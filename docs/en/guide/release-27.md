@@ -6,7 +6,7 @@ description: AWMC Bot 27.02.00 "The Real 27 not 67" - player profile, one-code u
 <div class="r27-page">
 
 <header class="r27-masthead">
-<img class="logo" src="/images/release-27/circle-logo.webp" width="332" height="160" alt="maimai DX CiRCLE">
+<img class="logo" src="/images/release-27/circle-logo.webp?v=2" width="332" height="160" alt="maimai DX CiRCLE">
 <p class="ver">27.02.00</p>
 <p class="code">The Real 27 not 67</p>
 <p class="meta">2026/12/16 · Released with maimai DX 2027 (CiRCLE). See the <a href="/en/guide/update">changelog</a> for entry-by-entry notes and <a href="/en/guide/bot/commands#new-commands">Commands</a> for every new command.</p>
@@ -84,6 +84,11 @@ The profile has six pages, one command each:
 
 ## One-code update {#one-code-update}
 
+<figure class="r27-oneshot">
+<img src="/images/release-27/one-code.webp" width="720" height="900" loading="lazy" decoding="async" alt="One QR code updates the partner, stamp card, footprint and rank pages">
+<figcaption>One code updates scores and all six profile pages (sample data)</figcaption>
+</figure>
+
 <ul class="r27-cmds new">
 <li><code>一键更新</code></li>
 <li><code>全部更新</code></li>
@@ -115,7 +120,9 @@ It is billed exactly like a normal score upload. The profile part costs nothing 
 When the player profile is open for you and a saved snapshot exists (from `一键更新`, a full-fetch upload, or a previous scan), these commands **read the saved snapshot directly** with its timestamp — **no QR code and no BREAK**:
 
 - `mai查票` / `查票`
-- the ticket section inside `mai状态` (`mymai`)
+- `mai状态` (`mymai`): account info and tickets
+- `mai预览` / `预览`: name, rating, rank, play counts
+- `mai门状态` / `门状态`: gate found / key / cleared
 - `mai道具` / `道具` / `我的库存`
 
 To force a fresh live scan:
