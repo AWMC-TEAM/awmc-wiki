@@ -41,7 +41,7 @@ official Wahlap `img/MAID...png` and `req/MAID...html` links.
 | `botstatus` / `bot状态` / `机器人状态` / `自检` | Render the Bot self-check status card (network checks, process metrics, daily traffic, status-page summary; see [Status Self-check](/guide/bot/botstatus)) |
 | `mai上报 <type>` | Manually report an arcade status to isMaiDown: `断网` / `无法登录` / `NET打不开` / `二维码` / `上传失败` / `小黑屋` / `恢复正常` |
 | `mai配额` / `配额` / `限额` | View shared AWMC API quota usage (read / write / no-QR per window) |
-| `mai地图` | Query provinces/regions played by the account (when supported) |
+| `mai地图` | Provinces and play counts; same as `我的足迹` once the player profile is open |
 | `mai查询opt <version>` | Query the Mai2 option file download URL, e.g. `mai查询opt 1.40` |
 | `成绩趋势 [days]` | View the AWMC NET server-side Rating trend, default 30 days (aliases `rating趋势` / `mai趋势` / `awmc趋势`) |
 | `公告列表` | View the latest 10 announcements (internal announcement IDs are hidden from regular users) |

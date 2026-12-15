@@ -108,7 +108,7 @@ Prompts are at most 4000 characters and reference images default to at most 8 MB
 | `状态页` / `botstatus` / `about` | View the AWMC status page / render the Bot self-check status card / view Bot & team intro |
 | `mai上报 <type>` / `mai配额` | Report cabinet status to isMaiDown / view shared API quota usage |
 | `maiping` | Check AWMC API connectivity |
-| `mai地图` | View play regions (when supported) |
+| `mai地图` / `游玩地图` | Plays per province; same as `我的足迹` once the player profile is open (saved data, add `刷新` to rescan) |
 | `mai预览` / `预览` | Query the account preview; costs 5 BREAK on success |
 | `mai道具` / `道具` / `我的库存` | When the player profile is open and a snapshot is saved, reads it directly (**0 QR, 0 BREAK**, with timestamp); otherwise scans live (5 BREAK on success) |
 | `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新` | Forces a live item scan (5 BREAK on success) and updates owned collectibles for song lookup checkmarks and the forum profile; `mai改道具` / `mai全解锁` invalidate the saved cache |
