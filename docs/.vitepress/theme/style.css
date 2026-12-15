@@ -69,6 +69,8 @@
   height: 3px;
   background: var(--r27-rainbow);
   pointer-events: none;
+  /* 导航栏内容层 z-index 为 1 / 2，不抬高的话只有侧栏上方一小段露得出来 */
+  z-index: 10;
 }
 
 /* ---------- 首页 ---------- */

@@ -45,6 +45,6 @@ features:
 <a class="r27-tile" href="/guide/release-27#one-code-update"><img src="/images/release-27/one-code.webp" width="720" height="900" loading="lazy" decoding="async" alt="一张二维码同时更新搭档、集章卡、足迹、段位等档案页（示例数据）"><b>一键更新</b><span>一张二维码，成绩、PC 数、查分器和档案一起更新。</span></a>
 </div>
 
-<p class="r27-teaser-more"><a href="/guide/release-27">看完整的 27.02.00 说明 →</a><a href="/guide/bot/commands#新指令">新指令一览 →</a><a href="/guide/update">更新日志 →</a></p>
+<p class="r27-teaser-more"><a href="/guide/release-27">看完整的 27.02.00 说明 →</a><a href="/guide/bot/commands#new-commands">新指令一览 →</a><a href="/guide/update">更新日志 →</a></p>
 
 </section>

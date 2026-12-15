@@ -9,7 +9,7 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 <img class="logo" src="/images/release-27/dx2027-logo.webp" width="85" height="64" alt="舞萌DX 2027">
 <p class="ver">27.02.00</p>
 <p class="code">The Real 27 not 67</p>
-<p class="meta">2026/12/16 · 随舞萌 DX 2027（CiRCLE）上线。逐条更新记录见<a href="/guide/update">更新日志</a>，所有新指令见<a href="/guide/bot/commands#新指令">指令调用</a>。</p>
+<p class="meta">2026/12/16 · 随舞萌 DX 2027（CiRCLE）上线。逐条更新记录见<a href="/guide/update">更新日志</a>，所有新指令见<a href="/guide/bot/commands#new-commands">指令调用</a>。</p>
 <span class="stripe" aria-hidden="true"></span>
 </header>
 
@@ -246,6 +246,6 @@ DX2027 是新版本，Bot 里的 BREAK 经济按计划在 **2026/12/16 04:00（�
 <li><code>段位表</code></li>
 </ul>
 
-每条指令的别名和价格见 [指令调用 · 27.02.00 新指令](/guide/bot/commands#新指令)。
+每条指令的别名和价格见 [指令调用 · 27.02.00 新指令](/guide/bot/commands#new-commands)。
 
 </div>
