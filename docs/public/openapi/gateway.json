@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AWMC Gateway API",
-    "version": "2.0.0",
-    "description": "AWMC 公共网关（对接 AWMC API v2）。\n\n- 对外仍使用明文 JSON；`keychip` 由网关注入，调用方不要传。\n- 扣费条件：HTTP 2xx 且上游业务成功（`/v1/health` 的 ping 为 `returnCode===0`，其它为 `returnCode===1`）。响应会双写兼容字段 `code===0`。\n- **高风险**：改门（`/v1/kaleidx-scope/upsert`）以及写入 `itemKind` 为 **4 / 8 / 15** 的收藏品，极可能对账号造成不可逆严重后果。"
+    "version": "2.1.0",
+    "description": "AWMC 公共网关（支持上游 v2 / v2-3 / 2027 渐进兼容）。\n\n- 对外统一使用明文 JSON；所有机台凭据由网关服务端管理，调用方无需也不要传递任何机台标识字段，响应同样会对机台字段进行递归脱敏。\n- 一次性二维码保护：携带 `qrcode` 的请求遇故障绝不自动重发；`/v1/charge` 亦不再拿二维码预查其他接口。\n- 订阅与配额：消耗大于 `0` 的接口需处于订阅有效期（过期返回 `403 SUBSCRIPTION_EXPIRED`），并按成功请求次数计入个人与全站 `read` / `write` 配额窗口。\n- 会话制写入：创建成功后网关自动确认，仅在 `/v1/upsert/check` 返回 `upsert_status===2` 时幂等结算一次；追加 `?sync=1` 可由网关代为轮询至终态。\n- 2027 接口降级：标记 `x-needs-2027: true` 的新增/恢复路由在上游升级前返回 `410 UPSTREAM_CAPABILITY_MISSING`，不计费、不占配额。\n- **高风险**：改门（`/v1/kaleidx-scope/upsert`）、地图进度写入（`/v1/user/map-complete`、`/v1/user/map-challenge`）以及写入 `itemKind` 为 **4 / 8 / 15** 的未充分验证收藏品，极可能对账号造成不可逆严重后果。"
   },
   "servers": [
     {
@@ -14,15 +14,31 @@
   "tags": [
     {
       "name": "Health",
-      "description": "连通检查"
+      "description": "连通检查与上游代次探测"
     },
     {
       "name": "User",
-      "description": "用户查询（只读）"
+      "description": "账号信息与记录查询（只读）"
     },
     {
-      "name": "Charge",
-      "description": "Charge 购买与队列占位"
+      "name": "Festa & Circle",
+      "description": "2027 Festa 祭典与社团接口"
+    },
+    {
+      "name": "Game",
+      "description": "2027 游戏排行榜与谱面基准数据"
+    },
+    {
+      "name": "Rival",
+      "description": "免扫码对手读取（保留原有路由）"
+    },
+    {
+      "name": "Select",
+      "description": "本地资源、曲目常量与检索（无需账号参数）"
+    },
+    {
+      "name": "Session",
+      "description": "上传会话确认与轮询结算"
     },
     {
       "name": "Score",
@@ -30,19 +46,27 @@
     },
     {
       "name": "Item",
-      "description": "道具与合并写入（含高风险种类）"
+      "description": "通用与单类型道具写入、组合写入（含高风险种类）"
+    },
+    {
+      "name": "Charge",
+      "description": "Charge 购买、清票与队列占位"
+    },
+    {
+      "name": "Profile",
+      "description": "账号资料与进度写入（会话制）"
     },
     {
       "name": "Kaleidx",
-      "description": "Kaleidx Scope（含改门高风险）"
+      "description": "Kaleidx Scope / Gate（含改门高风险）"
     },
     {
       "name": "Upload",
-      "description": "同步到落雪 / 水鱼"
+      "description": "同步成绩到落雪 LXNS / Diving-Fish"
     },
     {
       "name": "Usage",
-      "description": "调用统计与失败率"
+      "description": "配额、用量、会话查询与失败率"
     }
   ],
   "paths": {
@@ -52,12 +76,27 @@
           "Health"
         ],
         "summary": "上游连通检查",
-        "description": "消耗 0 Token。映射上游 `POST /ping`。成功时 `returnCode=0`、`returnMessage=pong`，并双写 `code=0`。",
+        "description": "消耗 **0**（配额分类：`read`）。\n\n上游连通检查（映射 POST /ping；响应附 upstreamVersion 标识探测到的上游代次）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Refresh"
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
-        }
+        },
+        "x-gateway-cost": 0,
+        "x-quota-category": "read"
       }
     },
     "/v1/user/data": {
@@ -66,7 +105,7 @@
           "User"
         ],
         "summary": "用户基础数据",
-        "description": "消耗 2 Token。映射 `/get-data`。",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n用户基础数据（映射 /get-data）",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -83,37 +122,14 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
-      }
-    },
-    "/v1/user/preview": {
-      "post": {
-        "tags": [
-          "User"
-        ],
-        "summary": "用户预览",
-        "description": "消耗 1 Token。映射 `/get-preview`。",
-        "security": [
-          {
-            "AWMCGatewayToken": []
-          }
-        ],
-        "requestBody": {
-          "$ref": "#/components/requestBodies/Qrcode"
         },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Success"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
-          }
-        }
+        "x-gateway-cost": 2,
+        "x-quota-category": "read"
       }
     },
     "/v1/user/region": {
@@ -122,7 +138,7 @@
           "User"
         ],
         "summary": "用户地区记录",
-        "description": "消耗 2 Token。映射 `/get-region`。",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n用户地区记录（映射 /get-region）",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -139,9 +155,14 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read"
       }
     },
     "/v1/user/music": {
@@ -149,8 +170,8 @@
         "tags": [
           "User"
         ],
-        "summary": "查询全部成绩",
-        "description": "消耗 4 Token。映射 `/get-music`。这是**读取**成绩，不是上传。上传请用 `/v1/music/upsert`。",
+        "summary": "查询全部谱面成绩",
+        "description": "消耗 **4**（配额分类：`read`）。\n\n全部谱面成绩（映射 /get-music）",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -167,9 +188,14 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 4,
+        "x-quota-category": "read"
       }
     },
     "/v1/user/charge": {
@@ -177,8 +203,8 @@
         "tags": [
           "User"
         ],
-        "summary": "查询已持有 Charge",
-        "description": "消耗 2 Token。映射 `/get-ticket`。只读已持有票券，不是商店列表。",
+        "summary": "查询已持有 Charge / 票券",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n已持有 Charge/票券（映射 /get-ticket）",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -195,9 +221,47 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/user/preview": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "用户预览信息",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n用户预览信息",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read"
       }
     },
     "/v1/user/item-list": {
@@ -205,8 +269,8 @@
         "tags": [
           "User"
         ],
-        "summary": "查询道具列表",
-        "description": "消耗 2 Token。映射 `/get-item-list`。",
+        "summary": "查询用户道具列表",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n用户道具列表（固定 ItemKind 集合）",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -223,18 +287,104 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read"
       }
     },
-    "/v1/user/kaleidx-scope": {
+    "/v1/user/ping": {
       "post": {
         "tags": [
-          "Kaleidx"
+          "Health"
         ],
-        "summary": "读取 Gate 状态",
-        "description": "消耗 2 Token。只读。改门请见高风险接口 `/v1/kaleidx-scope/upsert`。",
+        "summary": "游戏连接检查",
+        "description": "消耗 **0**（配额分类：`read`）。\n\n游戏连接检查（v2-3 专属 /get-ping，可用于判断上游代次）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyObject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          }
+        },
+        "x-gateway-cost": 0,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/user/account-info": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "一次登录读取全量账号信息（2027）",
+        "description": "消耗 **6**（配额分类：`read`）。\n\n一次登录读取全部账号信息：资料、成绩、道具、好友、社团与 Festa。没拿到的附带数据列在 unavailable 里 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInfoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 6,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/festa": {
+      "post": {
+        "tags": [
+          "Festa & Circle"
+        ],
+        "summary": "自己社团的 Festa 状态（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n自己社团的 Festa 积分、排名与奖励状态 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -251,82 +401,27 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
-          }
-        }
-      }
-    },
-    "/v1/charge": {
-      "post": {
-        "tags": [
-          "Charge"
-        ],
-        "summary": "购买一张 Charge",
-        "description": "按 chargeId 扣费：2→10 / 3→15 / 5→25 Token。映射 `/upsert-ticket`（不再入队）。字段可用 `charge` 或 `chargeId`（仅允许 2/3/5：2倍票 / 3倍票 / 5倍票）。耗时可能较长（上游约 60s 等待）。",
-        "security": [
-          {
-            "AWMCGatewayToken": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChargeRequest"
-              }
-            }
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
         },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Success"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
-          }
-        }
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/charge/queue": {
-      "get": {
-        "tags": [
-          "Charge"
-        ],
-        "summary": "充值队列（占位）",
-        "description": "消耗 0 Token。上游 v2 **已无真实队列**，固定返回空 `tasks`，仅保留路径兼容。",
-        "security": [
-          {
-            "AWMCGatewayToken": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "空队列占位",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QueueResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/v1/ticket/clear": {
+    "/v1/game/festa": {
       "post": {
         "tags": [
-          "Charge"
+          "Festa & Circle"
         ],
-        "summary": "清空 Charge",
-        "description": "消耗 5 Token。映射 `/clear-ticket`。",
+        "summary": "当前 Festa 活动与阵营战况（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n当前 Festa 活动与各阵营战况（店铺由网关决定，不能指定） 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -343,18 +438,64 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/music/upsert": {
+    "/v1/user/circle": {
       "post": {
         "tags": [
-          "Score"
+          "Festa & Circle"
         ],
-        "summary": "上传 / 覆盖成绩（传歌曲）",
-        "description": "消耗 **15 Token**。映射上游 `/upsert-music`。\n\n## musicList 长什么样？（直接复制改）\n\n整个请求体就是：`qrcode` + **`musicList` 数组**（长度 1～4）。数组里每一项是一条成绩对象。\n\n### 精确模式（推荐先看这个）：`fuzzy=false`，`dxScore` = 实际 DX 分\n\n```json\n{\n  \"qrcode\": \"SGWCMAID...\",\n  \"musicList\": [\n    {\n      \"musicId\": 11479,\n      \"level\": 3,\n      \"achievement\": 100.5,\n      \"dxScore\": 2100,\n      \"comboStatus\": \"ap\",\n      \"syncStatus\": \"fsd\",\n      \"fuzzy\": false\n    }\n  ]\n}\n```\n\n### 一次传多条（最多 4 条）\n\n```json\n{\n  \"qrcode\": \"SGWCMAID...\",\n  \"musicList\": [\n    {\n      \"musicId\": 11479,\n      \"level\": 2,\n      \"achievement\": 100.5,\n      \"dxScore\": 2100,\n      \"comboStatus\": \"ap\",\n      \"syncStatus\": \"fsd\",\n      \"fuzzy\": false\n    },\n    {\n      \"musicId\": 11479,\n      \"level\": 3,\n      \"achievement\": 99.75,\n      \"dxScore\": 2400,\n      \"comboStatus\": \"fc\",\n      \"syncStatus\": \"fs\",\n      \"fuzzy\": false\n    },\n    {\n      \"musicId\": 11176,\n      \"level\": 2,\n      \"achievement\": 100.0,\n      \"dxScore\": 3,\n      \"comboStatus\": \"fcp\",\n      \"syncStatus\": \"fsp\",\n      \"fuzzy\": true\n    }\n  ]\n}\n```\n\n上面第 3 条是**模糊模式**：`fuzzy=true` 时 `dxScore: 3` 表示 DX **星级 3**（约 93% 完成度），**不是** DX 分等于 3。\n\n### 数组每一项的字段\n\n| 字段 | 必填 | 说明 |\n| --- | --- | --- |\n| `musicId` | 是 | 曲目 ID（当前版本真实存在的；别名 `music_id` / `id`） |\n| `level` | 是 | `0` BASIC · `1` ADV · `2` EXP · `3` MAS · `4` Re:MAS · `10` 宴会场 |\n| `achievement` | 是 | 达成率，如 `100.5`（别名 `acc`） |\n| `dxScore` | 是 | `fuzzy=false`→实际 DX 分；`fuzzy=true`→星级 0～5 |\n| `comboStatus` | 建议 | `none` / `fc` / `fcp` / `ap` / `app`（或 0～4） |\n| `syncStatus` | 建议 | `none` / `fs` / `fsp` / `fsd`|`fdx` / `fsdp`|`fdxp` / `sync`（或 0～5） |\n| `fuzzy` | 建议 | `false` 精确 · `true` 模糊 |\n\n不要传 `keychip`（网关注入）。`musicId` 填错会返回上游 `5004`。\n\n成功：`returnCode===1`（响应也会双写 `code===0`）。\n",
+        "summary": "自己所在社团资料与成员积分榜（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n自己所在社团的资料与成员积分榜（不含成员 userId） 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/circle-point": {
+      "post": {
+        "tags": [
+          "Festa & Circle"
+        ],
+        "summary": "社团成员积分明细（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n社团成员积分明细 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -365,87 +506,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MusicUpsertRequest"
-              },
-              "examples": {
-                "exact": {
-                  "summary": "精确模式单条",
-                  "value": {
-                    "qrcode": "SGWCMAID...",
-                    "musicList": [
-                      {
-                        "musicId": 11479,
-                        "level": 3,
-                        "achievement": 100.5,
-                        "dxScore": 2100,
-                        "comboStatus": "ap",
-                        "syncStatus": "fsd",
-                        "fuzzy": false
-                      }
-                    ]
-                  }
-                },
-                "fuzzy": {
-                  "summary": "模糊模式（dxScore=星级）",
-                  "value": {
-                    "qrcode": "SGWCMAID...",
-                    "musicList": [
-                      {
-                        "musicId": 11176,
-                        "level": 2,
-                        "achievement": 100.0,
-                        "dxScore": 3,
-                        "comboStatus": "fcp",
-                        "syncStatus": "fsp",
-                        "fuzzy": true
-                      }
-                    ]
-                  }
-                },
-                "multi": {
-                  "summary": "一次最多四条",
-                  "value": {
-                    "qrcode": "SGWCMAID...",
-                    "musicList": [
-                      {
-                        "musicId": 11479,
-                        "level": 2,
-                        "achievement": 100.5,
-                        "dxScore": 2100,
-                        "comboStatus": "ap",
-                        "syncStatus": "fsd",
-                        "fuzzy": false
-                      },
-                      {
-                        "musicId": 11479,
-                        "level": 3,
-                        "achievement": 99.75,
-                        "dxScore": 2400,
-                        "comboStatus": "fc",
-                        "syncStatus": "fs",
-                        "fuzzy": false
-                      },
-                      {
-                        "musicId": 11176,
-                        "level": 2,
-                        "achievement": 100.0,
-                        "dxScore": 3,
-                        "comboStatus": "fcp",
-                        "syncStatus": "fsp",
-                        "fuzzy": true
-                      },
-                      {
-                        "musicId": 11176,
-                        "level": 4,
-                        "achievement": 98.5,
-                        "dxScore": 1800,
-                        "comboStatus": "none",
-                        "syncStatus": "none",
-                        "fuzzy": false
-                      }
-                    ]
-                  }
-                }
+                "$ref": "#/components/schemas/CircleIdRequest"
               }
             }
           }
@@ -458,18 +519,27 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/music/delete": {
+    "/v1/user/circle-ranking": {
       "post": {
         "tags": [
-          "Score"
+          "Festa & Circle"
         ],
-        "summary": "删除成绩",
-        "description": "消耗 **10 Token**。映射 `/delete-music`。\n\n一次可删 **1～4** 条。每项**只能**包含 `musicId` + `level`（不要带达成率等字段）。账号上必须已有对应成绩，否则可能返回 `5005`。\n\n```json\n{\n  \"qrcode\": \"...\",\n  \"musicList\": [{ \"musicId\": 799, \"level\": 4 }]\n}\n```",
+        "summary": "社团上月积分与排名（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n社团上月积分与排名 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -480,7 +550,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MusicDeleteRequest"
+                "$ref": "#/components/schemas/CircleIdRequest"
               }
             }
           }
@@ -493,18 +563,27 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/item/upsert": {
+    "/v1/user/favorite-item": {
       "post": {
         "tags": [
-          "Item"
+          "User"
         ],
-        "summary": "添加或删除道具",
-        "description": "消耗 20 Token。映射 `/upsert-item`。\n\n**高风险**：`itemKind` 为 **4 / 8 / 15**（未充分验证的收藏品/钥匙类）时，极可能对账号造成不可逆严重后果，请勿随意发送。",
+        "summary": "收藏列表（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n收藏列表：kind=1 收藏乐曲，kind=2 收藏对手 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -515,7 +594,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ItemUpsertRequest"
+                "$ref": "#/components/schemas/FavoriteItemRequest"
               }
             }
           }
@@ -528,18 +607,64 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/user/upsert-all": {
+    "/v1/user/friends": {
       "post": {
         "tags": [
-          "Item"
+          "User"
         ],
-        "summary": "合并写入",
-        "description": "消耗 25 Token。映射 `/upsert-user-all`。可一次提交成绩、删成绩、道具、清票。\n\n**高风险**：`itemList` 含 `itemKind` 4/8/15 或涉及改门相关数据时，极可能对账号造成不可逆严重后果。",
+        "summary": "好友列表（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n好友列表（含好友点数与收藏标记） 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/friend-check": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "检查对方是否已是好友（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n检查对方是否已是自己的好友 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -550,7 +675,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserUpsertAllRequest"
+                "$ref": "#/components/schemas/FriendCheckRequest"
               }
             }
           }
@@ -563,18 +688,138 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
-    "/v1/kaleidx-scope/upsert": {
+    "/v1/user/card": {
       "post": {
         "tags": [
-          "Kaleidx"
+          "User"
         ],
-        "summary": "改门（高风险）",
-        "description": "消耗 30 Token。映射 `/upsert-kaleidx-scope`。\n\n**高风险：改门极可能对账号造成不可逆严重后果，请勿随意调用。**\n\n`gateId` 必填；`isGateFound` / `isKeyFound` / `isClear` 至少提供一项。",
+        "summary": "旅行卡列表（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n旅行卡列表 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/recommend-rating": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "官方按 Rating 推荐谱面（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n官方按 Rating 推荐的谱面 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/recommend-select": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "官方推荐选曲（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n官方推荐选曲 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/score-ranking": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "赛事总分与排名（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n自己在赛事中的总分与排名 等上游升级后可用，在此之前返回 410，不计费。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -585,7 +830,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/KaleidxUpsertRequest"
+                "$ref": "#/components/schemas/ScoreRankingRequest"
               }
             }
           }
@@ -598,9 +843,106 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/game/ranking": {
+      "post": {
+        "tags": [
+          "Game"
+        ],
+        "summary": "游戏内排行榜（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n游戏内排行榜 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameRankingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/game/music-score": {
+      "post": {
+        "tags": [
+          "Game"
+        ],
+        "summary": "谱面成绩基准数据（2027）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n谱面的成绩基准数据 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameMusicScoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
       }
     },
     "/v1/update-lx": {
@@ -609,7 +951,7 @@
           "Upload"
         ],
         "summary": "同步成绩到落雪 LXNS",
-        "description": "消耗 5 Token。Body：`qrcode` + `key`（LXNS X-User-Token）。旧字段 `type` 可忽略。",
+        "description": "消耗 **5**（配额分类：`read`）。\n\n同步成绩到落雪 LXNS",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -633,9 +975,14 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
           }
-        }
+        },
+        "x-gateway-cost": 5,
+        "x-quota-category": "read"
       }
     },
     "/v1/update-fish": {
@@ -643,8 +990,8 @@
         "tags": [
           "Upload"
         ],
-        "summary": "同步成绩到 DivingFish",
-        "description": "消耗 5 Token。请求体中的 `token` 是 DivingFish Import-Token，不是 AWMC 网关令牌。",
+        "summary": "同步成绩到 Diving-Fish",
+        "description": "消耗 **5**（配额分类：`read`）。\n\n同步成绩到 Diving-Fish",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -668,7 +1015,2091 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/InsufficientBalance"
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 5,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/select/categories": {
+      "post": {
+        "tags": [
+          "Select"
+        ],
+        "summary": "资源分类列表",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n资源分类列表（v2-3 专属）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyObject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/select/resource": {
+      "post": {
+        "tags": [
+          "Select"
+        ],
+        "summary": "按分类分页查询资源",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n按分类分页查询资源（v2-3 专属）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectResourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/select/music": {
+      "post": {
+        "tags": [
+          "Select"
+        ],
+        "summary": "分页查询曲目与谱面常量",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n分页查询曲目与谱面常量（v2-3 专属）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectMusicRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/select/music-unlock-plan": {
+      "post": {
+        "tags": [
+          "Select"
+        ],
+        "summary": "乐曲解锁候选清单",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n乐曲解锁候选清单（v2-3 专属；结果为资源候选，非账号实时缺失清单） 兼容路径：/v1/select/unlock-plan。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectUnlockPlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read",
+        "x-aliases": [
+          "/v1/select/unlock-plan"
+        ]
+      }
+    },
+    "/v1/select/knowledge": {
+      "post": {
+        "tags": [
+          "Select"
+        ],
+        "summary": "跨分类按名称检索资源（2027）",
+        "description": "消耗 **1**（配额分类：`read`）。\n\n跨分类按名称检索资源 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectKnowledgeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 1,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/upsert/continue": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "确认上传会话（宽容幂等）",
+        "description": "消耗 **0**（配额分类：`read`）。\n\n确认上传会话（幂等友好：会话已确认时直接返回当前状态，不重复确认）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          }
+        },
+        "x-gateway-cost": 0,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/upsert/check": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "轮询上传会话状态（完成时结算）",
+        "description": "消耗 **0**（配额分类：`read`）。\n\n轮询上传会话状态（幂等只读可重试；upsert_status=2 完成时结算该会话费用）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          }
+        },
+        "x-gateway-cost": 0,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/music/upsert": {
+      "post": {
+        "tags": [
+          "Score"
+        ],
+        "summary": "上传 / 覆盖成绩（精确模式）",
+        "description": "消耗 **15**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n上传/覆盖成绩（v2：1–4 条同步返回；v2-3：1–20 条，会话制——网关自动确认，返回 session_id 后轮询 /v1/upsert/check；?sync=1 由网关代为轮询至完成）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MusicUpsertRequest"
+              },
+              "examples": {
+                "exact": {
+                  "summary": "精确模式单条",
+                  "value": {
+                    "qrcode": "SGWCMAID...",
+                    "musicList": [
+                      {
+                        "musicId": 11479,
+                        "level": 3,
+                        "achievement": 1005000,
+                        "dxScore": 2100,
+                        "comboStatus": 4,
+                        "syncStatus": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 15,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/music/upsert-fuzzy": {
+      "post": {
+        "tags": [
+          "Score"
+        ],
+        "summary": "模糊上传成绩（dxStar 半星档）",
+        "description": "消耗 **15**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n模糊上传成绩（v2-3 专属：dxStar 半星档 0–7，dxScore=0 时生效）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MusicUpsertFuzzyRequest"
+              },
+              "examples": {
+                "fuzzy": {
+                  "summary": "模糊模式（dxStar 半星档）",
+                  "value": {
+                    "qrcode": "SGWCMAID...",
+                    "musicList": [
+                      {
+                        "musicId": 11176,
+                        "level": 2,
+                        "achievement": 1000000,
+                        "dxScore": 0,
+                        "dxStar": 3,
+                        "comboStatus": 2,
+                        "syncStatus": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 15,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/music/delete": {
+      "post": {
+        "tags": [
+          "Score"
+        ],
+        "summary": "删除（清零）成绩",
+        "description": "消耗 **10**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n删除（清零）成绩（v2：1–4 条；v2-3：会话制，保留游玩次数累计）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MusicDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 10,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "添加或删除道具（通用，含高风险种类）",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n添加或删除道具（v2-3 支持批量 itemList；旧样式 itemKind/itemId/operation 仍兼容自动转换）。【高风险】itemKind 为 4/8/15 等未充分验证的收藏品写入，极可能对账号造成不可逆严重后果，请勿随意发送。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-music": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除乐曲",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除乐曲（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-master": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除 MASTER 谱面",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除 MASTER 谱面（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-remaster": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除 Re:MASTER 谱面",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除 Re:MASTER 谱面（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-icon": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除头像",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除头像（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-title": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除称号",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除称号（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-plate": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除姓名框",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除姓名框（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-frame": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除底板",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除底板（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/item/upsert-partner": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "批量添加或移除搭档",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n批量添加或移除搭档（会话制，不用传 itemKind）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleKindItemUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/ticket/clear": {
+      "post": {
+        "tags": [
+          "Charge"
+        ],
+        "summary": "清空用户 Charge",
+        "description": "消耗 **5**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n清空用户 Charge（v2-3：会话制）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 5,
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/charge": {
+      "post": {
+        "tags": [
+          "Charge"
+        ],
+        "summary": "购买一张 Charge（2/3/5 倍票）",
+        "description": "消耗 **10/15/25**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n购买一张 Charge（映射 /upsert-ticket；仅允许 chargeId=2/3/5，按票种扣费 10/15/25 Token。v2-3：会话制，完成才计费）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": "10/15/25",
+        "x-quota-category": "write",
+        "x-session": true
+      }
+    },
+    "/v1/kaleidx-scope/upsert": {
+      "post": {
+        "tags": [
+          "Kaleidx"
+        ],
+        "summary": "修改 Kaleidx Gate 状态（高风险）",
+        "description": "消耗 **30**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n修改 Kaleidx Gate/门状态（v2-3 改映射 /upsert-kaleidx-gate，gateId 限 1–6）。【高风险】改门操作极可能对账号造成不可逆严重后果，请勿随意调用。 兼容路径：/v1/kaleidx-gate/upsert、/v1/profile/kaleidx-gate。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaleidxUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 30,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/kaleidx-gate/upsert",
+          "/v1/profile/kaleidx-gate"
+        ]
+      }
+    },
+    "/v1/version/reset": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "重置账号到当前游戏版本",
+        "description": "消耗 **10**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n重置账号到当前游戏版本（v2-3 专属；不代替乐曲解锁） 兼容路径：/v1/profile/version-reset。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 10,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/version-reset"
+        ]
+      }
+    },
+    "/v1/user/play-count": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置游玩次数",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置游玩次数（playCount 累计 / currentPlayCount 当前版本，至少一个） 兼容路径：/v1/profile/play-count。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayCountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/play-count"
+        ]
+      }
+    },
+    "/v1/user/maimile": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置 maimile 点数",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置 maimile 点数（0–99999） 兼容路径：/v1/profile/maimile。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaimileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/maimile"
+        ]
+      }
+    },
+    "/v1/user/map-stock": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置地图库存",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置地图库存（0–999） 兼容路径：/v1/profile/map-stock。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapStockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/map-stock"
+        ]
+      }
+    },
+    "/v1/user/rating": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置显示 Rating",
+        "description": "消耗 **10**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置显示 Rating（不提升历史最高） 兼容路径：/v1/profile/rating。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 10,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/rating"
+        ]
+      }
+    },
+    "/v1/user/course-rank": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置段位",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置段位（0–23，同时补通关记录） 兼容路径：/v1/profile/course-rank。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseRankRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/course-rank"
+        ]
+      }
+    },
+    "/v1/user/class-rank": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置阶级",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置阶级（0–25，保留历史最高） 兼容路径：/v1/profile/class-rank。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassRankRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/class-rank"
+        ]
+      }
+    },
+    "/v1/user/chara-slot": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置出击角色栏",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置出击角色栏（0/1/5 个角色 ID，空数组沿用当前队长） 兼容路径：/v1/profile/chara-slot。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharaSlotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/chara-slot"
+        ]
+      }
+    },
+    "/v1/user/character": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "修改角色等级 / 觉醒 / 使用次数",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n修改角色等级/觉醒/使用次数（level 1–999999） 兼容路径：/v1/profile/character。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/character"
+        ]
+      }
+    },
+    "/v1/user/intimate": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "修改搭档亲密度",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n修改搭档亲密度（partnerId 用查询返回的 naviCharaId） 兼容路径：/v1/profile/intimate。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntimateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/intimate"
+        ]
+      }
+    },
+    "/v1/user/map-complete": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "直接完成有限地图并补奖励（高风险）",
+        "description": "消耗 **15**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n直接完成指定有限地图并补奖励。【高风险】进度类写入请谨慎。 兼容路径：/v1/profile/map-complete。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapIdsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 15,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/map-complete"
+        ]
+      }
+    },
+    "/v1/user/map-challenge": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "推进地图到挑战曲前（高风险）",
+        "description": "消耗 **15**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n推进地图到第一首未获得挑战曲前（不领取目标曲；不允许进度回退）。【高风险】 兼容路径：/v1/profile/map-challenge。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapIdsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 15,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/map-challenge"
+        ]
+      }
+    },
+    "/v1/user/login-bonus": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "设置登录奖励到差一个盖章",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n设置登录奖励到差一个盖章（不直接领取） 兼容路径：/v1/profile/login-bonus。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginBonusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-aliases": [
+          "/v1/profile/login-bonus"
+        ]
+      }
+    },
+    "/v1/user/favorite-music": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "收藏或取消收藏乐曲（2027）",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n收藏或取消收藏乐曲（会话制；收藏上限 30 首） 兼容路径：/v1/profile/favorite-music。 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavoriteMusicRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-needs-2027": true,
+        "x-aliases": [
+          "/v1/profile/favorite-music"
+        ]
+      }
+    },
+    "/v1/circle/join": {
+      "post": {
+        "tags": [
+          "Festa & Circle"
+        ],
+        "summary": "加入指定的店铺社团（2027）",
+        "description": "消耗 **8**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n加入指定的店铺社团（会话制） 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircleIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 8,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/game-event": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "查询游戏活动事件（2027 恢复）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n查询游戏活动事件 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/kaleidx-scope": {
+      "post": {
+        "tags": [
+          "Kaleidx"
+        ],
+        "summary": "读取 Kaleidx Scope 状态（2027 恢复）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n读取 Kaleidx Scope 门状态（2027 上游返回全局开放信息；账号自己的进度在 /v1/user/account-info 的 userKaleidxScopeList） 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Qrcode"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read",
+        "x-needs-2027": true
+      }
+    },
+    "/v1/user/upsert-all": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "组合写入成绩/删成绩/道具（2027 恢复，高风险）",
+        "description": "消耗 **25**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n一次提交成绩、删成绩和道具（会话制；成绩与删成绩合计最多 4 条）。【高风险】 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpsertAllRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 25,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-needs-2027": true
+      }
+    },
+    "/v1/charge/queue": {
+      "get": {
+        "tags": [
+          "Charge"
+        ],
+        "summary": "充值队列（占位）",
+        "description": "消耗 **0**（配额分类：`read`）。\n\n充值队列占位（上游已无真实队列，返回空列表）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "空队列占位",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "x-gateway-cost": 0,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/rival/data": {
+      "post": {
+        "tags": [
+          "Rival"
+        ],
+        "summary": "读取对手资料（免扫码直连）",
+        "description": "消耗 **2**（配额分类：`read`）。\n\n读取对手资料（映射 /get-rival-data；免会话直连，无需 qrcode）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RivalDataRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 2,
+        "x-quota-category": "read"
+      }
+    },
+    "/v1/rival/music": {
+      "post": {
+        "tags": [
+          "Rival"
+        ],
+        "summary": "拉取对手全部成绩汇总（免扫码直连）",
+        "description": "消耗 **4**（配额分类：`read`）。\n\n拉取对手全部成绩汇总（映射 /get-rival-music；每曲含每谱明细，官方 rival 数据无 FC/FS 字段）",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RivalMusicRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 4,
+        "x-quota-category": "read"
+      }
+    },
+    "/me/quota": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "查询本人配额窗口",
+        "description": "消耗 0。返回本人 read / write 在 15 分钟、1 小时、5 小时窗口的个人与全站成功请求次数配额（兼容别名 `GET /quota`）。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
@@ -707,7 +3138,7 @@
         "tags": [
           "Usage"
         ],
-        "summary": "查询本人的日粒度统计",
+        "summary": "查询本人日粒度统计",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -728,6 +3159,81 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/me/upsert-sessions": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "分页查询本人上传会话",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "可选状态过滤：0 未确认 / 1 处理中 / 2 完成 / 3 错误",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/me/upsert-sessions/refresh": {
+      "post": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "刷新本人单个上传会话状态",
+        "description": "消耗 0。向上游实时拉取会话状态并同步数据库；`upsert_status=2` 时幂等结算。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshSessionRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "$ref": "#/components/responses/JsonResponse"
@@ -800,6 +3306,30 @@
           "minimum": 0,
           "default": 0
         }
+      },
+      "Refresh": {
+        "name": "refresh",
+        "in": "query",
+        "description": "传 1 或 true 时强制重新探测上游代次",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "true"
+          ]
+        }
+      },
+      "Sync": {
+        "name": "sync",
+        "in": "query",
+        "description": "传 1 或 true 时由网关代为轮询会话至终态后同步返回（默认预算 180 秒）",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "true"
+          ]
+        }
       }
     },
     "requestBodies": {
@@ -839,8 +3369,21 @@
       "Unauthorized": {
         "description": "令牌缺失或无效"
       },
-      "InsufficientBalance": {
-        "description": "余额不足或无权访问"
+      "SubscriptionRequired": {
+        "description": "订阅未生效或已过期（SUBSCRIPTION_EXPIRED），或无权访问"
+      },
+      "UpstreamCapabilityMissing": {
+        "description": "当前上游暂不支持该接口（UPSTREAM_CAPABILITY_MISSING，不计费、不占配额）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CapabilityMissingResponse"
+            }
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "description": "触发个人或全站配额限制（参考 Retry-After 与 X-Quota-Reset）"
       },
       "FailureRate": {
         "description": "失败率统计",
@@ -854,6 +3397,11 @@
       }
     },
     "schemas": {
+      "EmptyObject": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "QrcodeRequest": {
         "type": "object",
         "required": [
@@ -862,7 +3410,315 @@
         "properties": {
           "qrcode": {
             "type": "string",
-            "description": "SGWCMAID... 二维码内容或官方链接"
+            "description": "SGWCMAID... 一次性二维码内容或官方二维码链接"
+          }
+        }
+      },
+      "AccountInfoRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "music": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否读取全部谱面成绩（false 时跳过成绩以省流量）"
+          },
+          "extras": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否附带社团、Festa、地区与推荐曲（未拿到的字段列在 unavailable）"
+          }
+        }
+      },
+      "CircleIdRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "circleId"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "circleId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "社团 ID（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          }
+        }
+      },
+      "FavoriteItemRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "default": 1,
+            "description": "1=收藏乐曲，2=收藏对手"
+          },
+          "nextIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "isAllFavoriteItem": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "FriendCheckRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "rivalId"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "rivalId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "对方好友码 / 用户 ID（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          }
+        }
+      },
+      "ScoreRankingRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "competitionId": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "赛事 ID，默认 0"
+          }
+        }
+      },
+      "GameRankingRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "type"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "type": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "排行榜类型"
+          }
+        }
+      },
+      "GameMusicScoreRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "musicId",
+          "level"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "musicId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              10
+            ]
+          },
+          "type": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "SelectResourceRequest": {
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "资源分类（可先查 /v1/select/categories）"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "query": {
+            "type": "string",
+            "description": "名称关键词"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        }
+      },
+      "SelectMusicRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "query": {
+            "type": "string",
+            "description": "曲名关键词"
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "addVersionId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "lockTypes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        }
+      },
+      "SelectUnlockPlanRequest": {
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "music",
+              "master",
+              "remaster"
+            ]
+          },
+          "addVersionId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        }
+      },
+      "SelectKnowledgeRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "跨分类名称关键词"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        }
+      },
+      "SessionIdRequest": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "创建上传会话时返回的 session_id"
+          }
+        }
+      },
+      "RefreshSessionRequest": {
+        "type": "object",
+        "required": [
+          "sessionId"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "上传会话 ID（兼容 session_id）"
           }
         }
       },
@@ -877,22 +3733,22 @@
           },
           "chargeId": {
             "type": "integer",
-            "description": "Charge ID（仅允许 2/3/5：2倍票 / 3倍票 / 5倍票；也可用字段名 charge）",
             "enum": [
               2,
               3,
               5
             ],
+            "description": "票券类型：2（2倍票，10）/ 3（3倍票，15）/ 5（5倍票，25）",
             "example": 2
           },
           "charge": {
             "type": "integer",
-            "description": "chargeId 的别名（仅允许 2/3/5：2倍票 / 3倍票 / 5倍票；兼容旧客户端）",
             "enum": [
               2,
               3,
               5
             ],
+            "description": "chargeId 的兼容别名",
             "example": 2
           }
         }
@@ -908,11 +3764,87 @@
         "properties": {
           "musicId": {
             "type": "integer",
-            "description": "曲目 ID。必须是当前游戏数据里真实存在的 Music ID。"
+            "description": "当前版本真实存在的曲目 ID"
           },
           "level": {
             "type": "integer",
-            "description": "0=BASIC, 1=ADVANCED, 2=EXPERT, 3=MASTER, 4=Re:MASTER, 10=宴会场",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              10
+            ],
+            "description": "0=BASIC, 1=ADV, 2=EXP, 3=MAS, 4=Re:MAS, 10=UTAGE"
+          },
+          "achievement": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "达成率（推荐协议整数如 1005000，或百分数小数 100.5）",
+            "example": 1005000
+          },
+          "dxScore": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "实际 DX 分数，不得超过谱面上限"
+          },
+          "comboStatus": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "0~4（none/fc/fcp/ap/app）",
+            "example": 4
+          },
+          "syncStatus": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "0~5（none/fs/fsp/fsd/fsdp/sync）",
+            "example": 0
+          },
+          "fuzzy": {
+            "type": "boolean",
+            "description": "旧客户端兼容标记；整批为 true 时网关自动改投 /v1/music/upsert-fuzzy"
+          }
+        }
+      },
+      "MusicFuzzyScoreItem": {
+        "type": "object",
+        "required": [
+          "musicId",
+          "level",
+          "achievement"
+        ],
+        "properties": {
+          "musicId": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer",
             "enum": [
               0,
               1,
@@ -923,62 +3855,44 @@
             ]
           },
           "achievement": {
-            "description": "达成率。推荐写百分比如 100.5；也可写内部整数。",
             "oneOf": [
+              {
+                "type": "integer"
+              },
               {
                 "type": "number"
               },
               {
                 "type": "string"
-              },
-              {
-                "type": "integer"
               }
             ],
-            "example": 100.5
+            "example": 1000000
           },
           "dxScore": {
             "type": "integer",
-            "description": "fuzzy=false：实际 DX 分数；fuzzy=true：DX 星级 0～5（不是实际分数！）"
+            "minimum": 0,
+            "default": 0,
+            "description": "为 0 时按 dxStar 推导"
+          },
+          "dxStar": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7,
+            "description": "半星档 0~7（步长 0.5）",
+            "example": 3
           },
           "comboStatus": {
-            "description": "none/fc/fcp/ap/app 或 0～4",
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "integer"
-              }
-            ],
-            "example": "ap"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0
           },
           "syncStatus": {
-            "description": "none/fs/fsp/fsd(fdx)/fsdp(fdxp)/sync 或 0～5",
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "integer"
-              }
-            ],
-            "example": "fsd"
-          },
-          "fuzzy": {
-            "type": "boolean",
-            "description": "false=精确（dxScore 为实际分）；true=模糊（dxScore 为星级）",
-            "default": false
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "default": 0
           }
-        },
-        "example": {
-          "musicId": 11479,
-          "level": 3,
-          "achievement": 100.5,
-          "dxScore": 2100,
-          "comboStatus": "ap",
-          "syncStatus": "fsd",
-          "fuzzy": false
         }
       },
       "MusicUpsertRequest": {
@@ -994,26 +3908,31 @@
           "musicList": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 4,
-            "description": "1～4 条成绩；每条由 (musicId, level) 唯一确定",
+            "maxItems": 20,
             "items": {
               "$ref": "#/components/schemas/MusicScoreItem"
             }
           }
-        },
-        "example": {
-          "qrcode": "SGWCMAID...",
-          "musicList": [
-            {
-              "musicId": 11479,
-              "level": 3,
-              "achievement": 100.5,
-              "dxScore": 2100,
-              "comboStatus": "ap",
-              "syncStatus": "fsd",
-              "fuzzy": false
+        }
+      },
+      "MusicUpsertFuzzyRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "musicList"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "musicList": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/MusicFuzzyScoreItem"
             }
-          ]
+          }
         }
       },
       "MusicDeleteItem": {
@@ -1053,31 +3972,36 @@
           "musicList": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 4,
+            "maxItems": 20,
             "items": {
               "$ref": "#/components/schemas/MusicDeleteItem"
             }
           }
         }
       },
-      "ItemUpsertRequest": {
+      "ItemBatchEntry": {
         "type": "object",
         "required": [
-          "qrcode",
           "itemKind",
-          "itemId",
-          "operation"
+          "itemId"
         ],
         "properties": {
-          "qrcode": {
-            "type": "string"
-          },
           "itemKind": {
             "type": "integer",
-            "description": "道具种类。高风险未验证种类：4、8、15。常见：1姓名框 2称号 3头像 5-8乐曲解锁 9角色 10搭档 11框 12票 15钥匙"
+            "description": "1姓名框 2称号 3头像 4礼物(高风险) 5乐曲 6MASTER 7Re:MASTER 10搭档 11底板"
           },
           "itemId": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "普通道具 1 拥有 / 0 移除；礼物(4)为绝对库存"
+          },
+          "isValid": {
+            "type": "boolean",
+            "description": "普通道具须与 stock>0 一致"
           },
           "operation": {
             "type": "string",
@@ -1085,7 +4009,105 @@
               "add",
               "del"
             ],
-            "description": "add 添加 / del 删除（不区分大小写）"
+            "description": "旧写法，网关自动转为 stock/isValid"
+          }
+        }
+      },
+      "SingleKindItemEntry": {
+        "type": "object",
+        "required": [
+          "itemId"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isValid": {
+            "type": "boolean"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "add",
+              "del"
+            ],
+            "description": "旧写法，网关自动转为 stock/isValid"
+          }
+        }
+      },
+      "ItemUpsertRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "qrcode",
+              "itemList"
+            ],
+            "properties": {
+              "qrcode": {
+                "type": "string"
+              },
+              "itemList": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ItemBatchEntry"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "qrcode",
+              "itemKind",
+              "itemId",
+              "operation"
+            ],
+            "description": "旧版单件兼容样式",
+            "properties": {
+              "qrcode": {
+                "type": "string"
+              },
+              "itemKind": {
+                "type": "integer"
+              },
+              "itemId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "del"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "SingleKindItemUpsertRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "itemList"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "itemList": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/SingleKindItemEntry"
+            }
           }
         }
       },
@@ -1094,30 +4116,33 @@
         "required": [
           "qrcode"
         ],
+        "description": "musicList / musicDeleteList / itemList 至少提供一项；成绩与删成绩合计最多 4 条；仅精确模式，不支持清票（清票请用 /v1/ticket/clear）。",
         "properties": {
           "qrcode": {
             "type": "string"
           },
           "musicList": {
             "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
             "items": {
               "$ref": "#/components/schemas/MusicScoreItem"
             }
           },
           "musicDeleteList": {
             "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
             "items": {
               "$ref": "#/components/schemas/MusicDeleteItem"
             }
           },
           "itemList": {
             "type": "array",
+            "minItems": 1,
             "items": {
-              "$ref": "#/components/schemas/ItemUpsertRequest"
+              "$ref": "#/components/schemas/ItemBatchEntry"
             }
-          },
-          "clearTicket": {
-            "type": "boolean"
           }
         }
       },
@@ -1125,25 +4150,383 @@
         "type": "object",
         "required": [
           "qrcode",
-          "gateId"
+          "gateList"
         ],
         "properties": {
           "qrcode": {
             "type": "string"
           },
-          "gateId": {
+          "gateList": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "gateId"
+              ],
+              "properties": {
+                "gateId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "isGateFound": {
+                  "type": "boolean"
+                },
+                "isKeyFound": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PlayCountRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "description": "playCount 与 currentPlayCount 至少提供一个",
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "playCount": {
             "type": "integer",
-            "description": "门 ID（>0）",
-            "example": 7
+            "minimum": 0
           },
-          "isGateFound": {
-            "type": "boolean"
+          "currentPlayCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "MaimileRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "point"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
           },
-          "isKeyFound": {
-            "type": "boolean"
+          "point": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          }
+        }
+      },
+      "MapStockRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "mapStock"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
           },
-          "isClear": {
-            "type": "boolean"
+          "mapStock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        }
+      },
+      "RatingRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "playerRating"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "playerRating": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CourseRankRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "courseRank"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "courseRank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          }
+        }
+      },
+      "ClassRankRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "classRank"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "classRank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        }
+      },
+      "CharaSlotRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "charaSlot"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "charaSlot": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "0、1 或 5 个角色 ID"
+          }
+        }
+      },
+      "CharacterRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "characterList"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "characterList": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "characterId"
+              ],
+              "properties": {
+                "characterId": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999
+                },
+                "awakening": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "useCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "IntimateRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "intimateList"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "intimateList": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "partnerId",
+                "intimateLevel"
+              ],
+              "properties": {
+                "partnerId": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "intimateLevel": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99999
+                },
+                "intimateCountRewarded": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99999
+                }
+              }
+            }
+          }
+        }
+      },
+      "MapIdsRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "mapIds"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "mapIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "LoginBonusRequest": {
+        "type": "object",
+        "required": [
+          "qrcode",
+          "bonusIds"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "bonusIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "FavoriteMusicRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "description": "add 与 remove 至少提供一个；收藏上限 30 首",
+        "properties": {
+          "qrcode": {
+            "type": "string"
+          },
+          "add": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "RivalDataRequest": {
+        "type": "object",
+        "required": [
+          "rivalId"
+        ],
+        "properties": {
+          "rivalId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "目标好友码 / 用户 ID（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          },
+          "userId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "拉取方用户 ID（可选，默认等于 rivalId）（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          }
+        }
+      },
+      "RivalMusicRequest": {
+        "type": "object",
+        "required": [
+          "rivalId"
+        ],
+        "properties": {
+          "rivalId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "目标好友码 / 用户 ID（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          },
+          "userId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "拉取方用户 ID（可选，默认等于 rivalId）（超过 JS 安全整数 2^53-1 时必须使用字符串，否则返回 400）"
+          },
+          "nextIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "maxCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "includeUtage": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -1161,11 +4544,6 @@
               "key": {
                 "type": "string",
                 "description": "LXNS X-User-Token"
-              },
-              "type": {
-                "type": "string",
-                "description": "旧字段，可忽略",
-                "example": "maimai"
               }
             }
           }
@@ -1184,7 +4562,7 @@
             "properties": {
               "token": {
                 "type": "string",
-                "description": "DivingFish Import-Token"
+                "description": "Diving-Fish Import-Token"
               }
             }
           }
@@ -1198,10 +4576,10 @@
             "description": "上游业务码。ping 成功=0；其它成功=1"
           },
           "returnMessage": {
-            "description": "字符串；业务成功时常为 JSON 字符串"
+            "description": "字符串或对象；业务成功时常为 JSON 字符串（已完成隐私脱敏）"
           },
           "businessData": {
-            "description": "网关解析 returnMessage 后的对象（如有）"
+            "description": "网关解析并脱敏后的业务对象（如有）"
           },
           "code": {
             "type": "integer",
@@ -1213,6 +4591,32 @@
           }
         },
         "additionalProperties": true
+      },
+      "CapabilityMissingResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "UPSTREAM_CAPABILITY_MISSING"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "returnCode": {
+            "type": "integer",
+            "example": 1301
+          },
+          "upstreamVersion": {
+            "type": "string",
+            "enum": [
+              "v2",
+              "v2-3"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        }
       },
       "QueueResponse": {
         "type": "object",

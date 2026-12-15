@@ -7,6 +7,8 @@ import SwaggerDocs from './components/SwaggerDocs.vue'
 import FlashdutyStatus from './components/FlashdutyStatus.vue'
 import PageActions from './components/PageActions.vue'
 import AskAI from './components/AskAI.vue'
+import HeroBadge from './components/HeroBadge.vue'
+import './style.css'
 
 export default {
   extends: DefaultTheme,
@@ -24,6 +26,7 @@ export default {
       'doc-before': () => [h(PageActions), h(ReadingTime)],
       // 全站右下角的「问 AI」对话框
       'layout-bottom': () => h(AskAI),
+      'home-hero-info-before': () => h(HeroBadge),
       'home-hero-image': () => h(HeroImage)
     })
   }

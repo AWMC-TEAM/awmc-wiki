@@ -34,10 +34,11 @@ official Wahlap `img/MAID...png` and `req/MAID...html` links.
 | Command | Description |
 |------|------|
 | `mai账号` | View account feature help |
-| `mai状态` / `mymai` | View full account status (2 BREAK on successful query, no charge on failure); interactively refreshes when the QR cache expires |
+| `mai状态` / `mymai` | View full account status (2 BREAK on successful query, no charge on failure); interactively refreshes when the QR cache expires. Under single-use QR mode, its ticket section reads the saved snapshot when available (0 QR, 0 BREAK) |
 | `舞萌状态` / `mais` | "Server failure rate" line chart (all account operations: tickets, `maiu` uploads, bindings, etc.; `returnCode=0` counts as failure; empty periods omitted) + live server status |
 | `maiping` | Test AWMC API connectivity |
 | `状态页` / `服务状态` / `系统状态` | Show overall status, ongoing maintenance and incidents from the AWMC status page ([up.wmc.pub](https://up.wmc.pub)); when the status page announces Bot maintenance, the Bot enters maintenance mode automatically |
+| `botstatus` / `bot状态` / `机器人状态` / `自检` | Render the Bot self-check status card (network checks, process metrics, daily traffic, status-page summary; see [Status Self-check](/guide/bot/botstatus)) |
 | `mai上报 <type>` | Manually report an arcade status to isMaiDown: `断网` / `无法登录` / `NET打不开` / `二维码` / `上传失败` / `小黑屋` / `恢复正常` |
 | `mai配额` / `配额` / `限额` | View shared AWMC API quota usage (read / write / no-QR per window) |
 | `mai地图` | Query provinces/regions played by the account (when supported) |
@@ -52,7 +53,10 @@ official Wahlap `img/MAID...png` and `req/MAID...html` links.
 
 | Command | Description |
 |------|------|
-| `mai绑定` / `maibind` | Bind or claim a maimai DX account; interactive guide when no argument is given |
+| `mai绑定` / `maibind` | Bind or claim a maimai DX account; interactive guide when no argument is given. Once full fetch is open, new unbound users finish binding, score sync, and profile save in one QR scan |
+| `一键更新` / `全部更新` / `更新全部` / `mai一键更新` | Send one fresh QR within 5 minutes to update scores/PC, linked score-site uploads, and all six profile pages (rolls out gradually; see [27.02.00 Release Notes](/en/guide/release-27#one-code-update)) |
+| `qbind` / `qbind状态` / `取消论坛绑定` | Bind score-query QQ or forum identity / check bind status / cancel an in-progress bind (see [qbind](/en/guide/bot/intro#viii-forum-account-binding-qbind)) |
+| `切换兼容模式` / `标准模式` / `我的id` | Switch official QQ replies between plain text and Markdown cards / view platform ID |
 | `mai解绑` | Unbind the maimai account; also disables Diving Fish / Lxns uploads and authorization inside this Bot (re-run `dfbind` / `lxbind`); only AWMC NET scores are kept |
 | `qunbind` / `qunbind 确认` | Unbind score-query QQ / forum identity: request a quote, then confirm payment. Per old score-query QQ: 100 BREAK first time, 200 thereafter; FREEDOM does not waive it. Unbind before changing QQ; see [qbind](/en/guide/bot/intro#viii-forum-account-binding-qbind) |
 | `nickname [new name]` | View forum username / next rename time, or rename it; aliases `论坛改名` / `修改论坛用户名` / `改论坛用户名` / `论坛用户名`. Requires an associated forum identity; OneBot users must use forum account settings |
@@ -96,10 +100,11 @@ See [AWMC BOT Terms of Service & Privacy Policy](/en/guide/bot/terms#_10-disclai
 |------|------|
 | `AWMC签到` / `签到` | Check in for BREAK; available again **24 h after the last successful check-in** (no midnight reset) |
 | `AWMC补签` / `补签` | Make up yesterday's check-in; max 3 times per month, costing 30 / 60 / 90 BREAK in order, no bonus rewards |
+| `签到设置 [新/旧]` / `签到样式` / `签到模式` | Switch check-in style: new = card + daily pig, old = plain text (same BREAK, streak, and cooldown rules) |
 | `AWMC帮助` / `BREAK帮助` | View the BREAK system help |
 | `我的AWMC` | View BREAK, check-in streak, and usage stats, including invoice success/failure rate and `returnCode=0`, null/missing counts |
 | `BREAK统计` / `BREAK收支` | View today's, last 7 days', and last 30 days' BREAK income, spending, and net change for all users |
-| `转账BREAK @用户 数量` | Transfer BREAK to another user |
+| `转账 @user amount` / `转账BREAK …` | Transfer BREAK to another user (supports `@`, QQ number, group nickname, or forum nickname) |
 | `BREAK抽奖 [1-1000]` | Default 2 BREAK per draw |
 | `BREAK抽奖 帮助` | View pool, probabilities, costs, and examples |
 | `发红包 [total] [count]` | Send a BREAK luck red packet in the group (alias `BREAK红包`); sending just `发红包` follows prompts |
@@ -114,8 +119,8 @@ See [AWMC BOT Terms of Service & Privacy Policy](/en/guide/bot/terms#_10-disclai
 | `使用PASS` / `用PASS` | Explain automatic PASS usage; does not manually consume a charge |
 | `小游戏上限` | Show daily mini-game BREAK caps, plus today’s usage for bound users |
 | `查看加成` / `加成总览` / `加成列表` | View active check-in bonuses (including admin-configured weekly / group / date / streak campaigns) |
-| `mai发票` / `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets; currently costs multiplier × 65 BREAK on success (130 / 195 / 325, subject to `TKT` stock board adjustments); a submitted request that fails incurs a 258 BREAK penalty, detailed below |
-| `mai查票` / `查票` | Query valid tickets; currently 8 BREAK per successful query, no charge on failure (also subject to `TKT` stock board adjustments); formatted by type, stock and expiry, without showing the account UID |
+| `mai发票` / `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets (automatically invalidates the saved ticket snapshot); currently costs multiplier × 65 BREAK on success (130 / 195 / 325, subject to `TKT` stock board adjustments); a submitted request that fails incurs a 258 BREAK penalty, detailed below |
+| `mai查票` / `查票` / `查票 刷新` | When the player profile is open and a snapshot is saved, reads it directly with its timestamp (**0 QR, 0 BREAK**); send `查票 刷新` / `mai查票 刷新` (or query with no snapshot) for a live scan (currently 8 BREAK on success, no charge on failure; subject to `TKT` stock board adjustments); never shows the account UID |
 | `领取社群奖励` | Claim pending join / friend-add rewards; aliases `社群奖励` / `补领奖励` / `入群奖励` / `好友奖励`; requires `qbind` first |
 
 ::: warning Ticket charges and penalties
@@ -144,7 +149,7 @@ data corruption; you bear the risk yourself. See
 | Command | Description |
 |------|------|
 | `mai预览` | Query account preview info (5 BREAK on successful query; no charge on failure) |
-| `mai道具` | Query the account item list (5 BREAK on successful query) |
+| `mai道具` / `道具` / `我的库存` | When the player profile is open and a snapshot is saved, reads it directly with its timestamp (**0 QR, 0 BREAK**); otherwise scans live (5 BREAK on success). Force a fresh live scan with `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新` (also updates owned collectibles for song lookup checkmarks and the forum profile); `mai改道具` / `mai全解锁` invalidate the saved cache |
 | `mai门状态` / `mai查门` / `查门` | Read-only display of Kaleidx Gate discovery, key, and clear status (5 BREAK on successful query). ⚠️ Upstream v2-3 removed this read endpoint |
 | `maievent` / `mai活动` / `舞萌活动` | Query the account's current event (2 BREAK on a successful query against the v2 upstream). ⚠️ Upstream v2-3 removed this read endpoint |
 | `mai改成绩 [song difficulty achievement DX score FC FS]` | Interactive or one-line score edit; DX score 0-5 is star/simple mode, actual score auto-selects pro mode; newline/semicolon-separated bulk up to 20 entries; 258 BREAK per successfully edited chart |
@@ -181,13 +186,14 @@ Requires `mai绑定`; Diving Fish / Lxns require OAuth. Quick / automatic update
 | `帮助maimaiDX` | View the help image |
 | `项目地址maimaiDX` | View project info |
 | `今日mai` | Daily fortune and recommended song |
-| `主题` | View or switch score chart theme |
+| `主题` / `主题 <棱镜/圆环>` | View or switch score chart theme; players who never chose one default to **CiRCLE (圆环)** from 2026-12-16 |
 | `查看排名` | Global Rating leaderboard |
 | `我的排名` | Your Rating ranking |
 | `赞助` / `赞助榜` / `本月赞助` | View this month's sponsor leaderboard (amounts hidden by default; see [Sponsor](/en/sponsor)) |
+| `about` / `关于` / `关于机器人` | View the Bot & team introduction poster |
 
-**Pick one** — just say something like `吃拉面还是米饭`, `是去 A 还是 B`, or
-`吃 A 还是 B 还是 C 呢？` (2–4 options) and the Bot picks one at random, replying with
+**Pick one** — `@Bot` in a group (no `@` needed in private chat) and say something like `吃拉面还是米饭`, `是去 A 还是 B`, or
+`吃 A 还是 B 还是 C 呢？` (2–4 options), and the Bot picks one at random, replying with
 the result and the candidate list. Sentences where `还是` means "still" do not trigger
 (e.g. `我还是不去了吧`). When an option contains a sensitive word, the reply omits the
 option text: `# 🎲 🎯 就决定是你了：第 N 个`.
@@ -298,7 +304,15 @@ to audition.
 | `我的<song>排名` | Your in-group ranking for this song |
 | `<song>排名 <N>` | Top N |
 
-Difficulty can be prefixed, e.g. `白潘排名`, `我的白潘排名`.
+Difficulty can be prefixed, e.g. `白潘排名`, `我的白潘排名`. Casual chat like "XX排名" in a group stays quiet when the song is not recognised; the Bot only prompts if you `@` it or start with `/`.
+
+#### Global Ranking {#global-rank}
+
+| Command | Description |
+|------|------|
+| `全服排行 [page]` / `我的全服排行` | Server-wide Rating leaderboard across all bound players / jump to your own page |
+| `<diff><song>全服排行 [page]` / `我的<diff><song>全服排行` | Server-wide single-song ranking (bound players with full scores synced within the last 7 days) |
+| `全服榜隐身` / `全服榜显示` | Hide from or rejoin the global leaderboard (does not affect group rankings) |
 
 ### 2.5 Constant / Completion / Progress
 
@@ -306,11 +320,13 @@ Difficulty can be prefixed, e.g. `白潘排名`, `我的白潘排名`.
 |------|------|
 | `<level>定数表` | Level constant table, e.g. `13+定数表` |
 | `<level>完成表` | Level completion table, e.g. `13+ap完成表` |
+| `<constant>完成表` | Single-constant completion table, e.g. `14.2完成表`, `14.2ap完成表`, `14.2fc完成表` |
+| `<genre>[level]完成表 [page]` | Genre completion table, e.g. `术曲完成表`, `东方13+完成表`, `舞萌完成表 2` |
 | `<plate>完成表` | Plate completion table, e.g. `晓极完成表` |
 | `<plate>进度` | Plate progress, e.g. `晓极进度` |
 | `<level><achievement>进度` | Level progress, e.g. `13+sss进度` |
 | `<level><plate>进度` | Level plate progress, e.g. `13将进度`, `14+极进度` |
-| `段位表 [rank]` | Rank course image; defaults to the current CN version (currently PRiSM PLUS), e.g. `段位表 真二段`; supports @user |
+| `段位表 [rank]` | Wooden dojo board rank course image; **switches automatically to 2027 CiRCLE (22 ranks) at 2026-12-16 00:00 Beijing time**. `段位表` alone lists all 22 ranks with buttons; single-rank images include neighbour-rank and `我的段位` buttons; supports @user |
 | `<rank>段位表` | Reverse form, e.g. `真二段段位表` |
 | `我要上<score>分` | Target-score pushing (legacy list; for the multi-route version see "Score-Push Recommendations" under 2.12) |
 | `我要在<level>上<score>分` | Level-specific score-push recommendations |
@@ -579,7 +595,7 @@ part of the chart analysis image.
 | `AWMC签到` | Check in for BREAK; available again 24 h after the last successful check-in |
 | `我的AWMC` | View account status and usage stats (including invoice returnCode stats) |
 | `AWMC帮助` | View the BREAK system help |
-| `转账BREAK @用户 数量` | Transfer BREAK to another user |
+| `转账 @user amount` / `转账BREAK …` | Transfer BREAK to another user (supports `@`, QQ number, group nickname, or forum nickname) |
 | `BREAK抽奖 [1-1000]` | Default 2 BREAK per draw; 1-1000 draws at once |
 
 ::: tip BREAK guide
@@ -640,6 +656,7 @@ Advanced query-bot commands and variants; daily users can skip this section.
 | `l镜代b50` / `l爽代b35` etc. | Recalculate B50/B35 with past-version constants |
 | `dx2026b35` | Colorful-era B35 |
 | `dx2025b50` | Recalculate 2025-version B35/B15 using the 2026-06-09 local snapshot and PRiSM constants |
+| `2027b50` / `DX2027b50` / `预览2027` | **DX2027 B50 preview**: recalculate your current scores with JP CiRCLE constants and CiRCLE Rating rules (B15 = PRiSM PLUS + CiRCLE, +1 per AP / AP+ inside B50; see below), rendered in the CiRCLE theme with Rating diff and largest constant changes; supports `@user` and tracker usernames; billed like `b50` |
 | `fcb50` / `fcallb50` | FC-oriented B50 |
 | `apb50` / `apallb50` | AP-oriented B50 |
 | `拟合b50` / `拟合b50全部` | Sort by fitted constants |
@@ -652,6 +669,16 @@ Advanced query-bot commands and variants; daily users can skip this section.
 | `锐评风格 设置 <description>` | Save a custom B50 roast tone |
 | `锐评风格 重置` | Clear the custom roast style |
 
+#### DX2027 (CiRCLE) Rating changes {#dx2027-rating}
+
+When the CN server updates to DX2027 (matching JP CiRCLE) on 2026-12-16, Rating calculation changes in two ways (based on JP CiRCLE rules; subject to live CN behavior):
+
+- **B15 spans two versions**: B15 = current version + previous version, i.e. **PRiSM PLUS + CiRCLE**; PRiSM and earlier charts move to B35. The slot counts remain 15 + 35.
+- **AP bonus**: charts already inside B50 that achieve **AP or AP+** each gain **+1** Rating. B50 is selected first by single-chart Rating and the bonus is added afterward — it does not push a chart into B50. AP and AP+ both give +1; FC / FDX give no bonus. Full 50 AP = +50.
+- The per-chart formula itself is unchanged: `floor(constant × min(achievement, 100.5%) × rank factor)`.
+
+`2027b50` already computes with these rules; regular `b50` totals may omit the AP bonus until external score trackers adopt the new formula.
+
 #### Analysis / Score Push / Battle
 
 | Main command | Aliases | Example | Description |
@@ -661,6 +688,7 @@ Advanced query-bot commands and variants; daily users can skip this section.
 | `对战战绩` | `headtohead` `h2h` `对决战绩` | `对战战绩@friend` | Head-to-Head comparison chart |
 | `目标rating` | `rating沙盘` `目标分` `推分沙盘` | `目标rating 16000` / `目标rating 15500@user` | Rating sandbox text plan |
 | `底力分析` | — | `底力分析` / `底力分析@user` | One "score panorama" image: compares your achievement per chart tag against charts of the same constant band, colouring strengths / weaknesses relative to your overall level; tags with too few samples are marked as insufficient evidence. For reference only |
+| `个人差指数` | `个人差` `个人差分析` `水平分析` `定数评估` `能打几级` | `个人差指数` / `个人差@user` / `个人差 14.3` | Estimates your baseline constant calibrated by fitted constants, SSS+/SSS/SS/S frontiers, `balanced ↔ specialist` personal-variance index, and outlier charts; passing a constant returns a quick single-point evaluation |
 | `锐评一下` | `分析b50` `B50分析` | `锐评一下` | LLM roast of your B50; charged by actual tokens, 14 BREAK reserved before the call, success refunds/settles the difference, failure refunds in full |
 
 #### Floor
@@ -701,6 +729,8 @@ Also supports `13将 未完成`, `13将 2` pagination, and `13将 @user` for oth
 | `日报` / `周报` / `月报` | 1/7/30-day score report images |
 | `年报` | One-year score report |
 | `对比存档 <old ID> <new ID>` | Compare two snapshots |
+| `首鸟时间表` / `首鸟` / `首鸟加` | Timeline of your first SSS and SSS+ per level (12–15+) built from daily snapshots |
+| `版本总结` / `舞萌总结` / `DX2026总结` | Version-summary poster (2 BREAK + image fee); preference flags such as `版本总结 主题 圆环` or `版本总结 目标 16000` are free |
 | `牌子统计` | Fetch all tracker scores live and render one long image of each version's nameplate requirements and your progress, with song jackets marked unplayed / played / SSS; falls back to text if rendering fails. Requires existing tracker scores and a usable binding / Token (**fetched live; data storage need not be enabled**) |
 
 #### Score-Push Recommendations (multi-route)
@@ -1079,6 +1109,23 @@ An Immaculate Grid–style 3×3 cross-axis song puzzle generating a fresh random
 | `9格帮助` | Rules and command format |
 
 - **Rewards & Config (`break_config`)**: Clear rewards default to 25 (Normal) / 30 (Charter) / 35 (Hard) BREAK (+10 when total rarity ≥ 675, daily cap 100 BREAK) plus +25 Season Pass EXP (+10 when ending with ≥ 3 cells filled). Hot-configurable via `grid9_mode`, `grid9_beta_users`, `grid9_daily_break_cap`, `grid9_clear_break_normal`, `grid9_clear_break_charter`, `grid9_clear_break_hard`, and `grid9_rarity_bonus_break`.
+
+### 2.22 Player Profile & One-Code Update {#player-profile}
+
+> Rolls out gradually; until open for you, the bot stays silent on these commands. See [27.02.00 Release Notes](/en/guide/release-27).
+
+| Command | Aliases | Description |
+|------|------|------|
+| `我的档案` | `舞萌档案` / `mai档案` | Profile overview, travel partners, and missions |
+| `我的搭档` | `搭档亲密度` | Partner closeness and next gift |
+| `我的集章卡` | `集章卡` / `我的登录奖励` | Stamp card collection progress |
+| `我的区域` | `区域进度` | Area distances and completion |
+| `我的段位` | `段位记录` | Best score and pass state per rank |
+| `我的足迹` | `舞萌足迹` | Plays per province |
+| `一键更新` | `全部更新` / `更新全部` / `mai一键更新` | One QR code updates scores/PC, linked score-site uploads, and all six profile pages; once full fetch is open, new unbound users also bind and update in one scan |
+
+- Scan one QR code the first time (5 BREAK by default; the bot prompt is authoritative) to save all six pages; later views use **0 QR and 0 BREAK**, show the data timestamp, and include buttons to jump between pages. Append `刷新` (e.g. `我的档案 刷新`) to rescan.
+- When a snapshot is saved, `查票`, the ticket section of `mai状态`, and `mai道具` also read it directly (**0 QR, 0 BREAK**); force a live scan with `查票 刷新` or `更新道具` / `mai道具 刷新`.
 
 ---
 

@@ -1,0 +1,403 @@
+/* ==========================================================================
+   AWMC Wiki · 27.02.00 "The Real 27 not 67" · CiRCLE 配色
+   色板取自游戏里的 CiRCLE 视觉：天空蓝底、粉、黄、紫的彩虹圆环。
+   只改 VitePress 的主题变量 + 发布页 / 首页用到的 .r27-* 类，不动正文排版。
+   ========================================================================== */
+
+:root {
+  /* 品牌色：链接和按钮文字对比度 >= 4.5:1（白底） */
+  --vp-c-brand-1: #1f5fd1;
+  --vp-c-brand-2: #2f72e6;
+  --vp-c-brand-3: #2b6ee6;
+  --vp-c-brand-soft: rgba(47, 114, 230, 0.12);
+
+  /* 游戏配色，只用于装饰和色块，不直接做小字 */
+  --r27-pink: #ff5fa8;
+  --r27-pink-deep: #d62a82;
+  --r27-yellow: #ffd23f;
+  --r27-green: #7ad66a;
+  --r27-sky: #5bbcf5;
+  --r27-violet: #8a5cf0;
+  --r27-ink: #12306b;
+  --r27-paper: #eaf6ff;
+  --r27-paper-2: #fdf1f7;
+  --r27-line: #b9dcf7;
+
+  --r27-rainbow: linear-gradient(
+    90deg,
+    var(--r27-pink) 0 20%,
+    var(--r27-yellow) 20% 40%,
+    var(--r27-green) 40% 60%,
+    var(--r27-sky) 60% 80%,
+    var(--r27-violet) 80% 100%
+  );
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(110deg, #d62a82 10%, #2b6ee6 60%, #6d3fd8 100%);
+  --vp-button-brand-bg: #1f5fd1;
+  --vp-button-brand-hover-bg: #174fb5;
+  --vp-button-brand-active-bg: #123f94;
+}
+
+.dark {
+  --vp-c-brand-1: #8cbcff;
+  --vp-c-brand-2: #6aa6f5;
+  --vp-c-brand-3: #3d82ee;
+  --vp-c-brand-soft: rgba(106, 166, 245, 0.16);
+
+  --r27-pink: #ff7fba;
+  --r27-pink-deep: #ff7fba;
+  --r27-ink: #e8f2ff;
+  --r27-paper: #172540;
+  --r27-paper-2: #2a1d3a;
+  --r27-line: #2f4a78;
+
+  --vp-home-hero-name-background: linear-gradient(110deg, #ff8cc4 10%, #8cbcff 60%, #b79cff 100%);
+  --vp-button-brand-bg: #2667d4;
+  --vp-button-brand-hover-bg: #1f5fd1;
+  --vp-button-brand-active-bg: #174fb5;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-active-text: #ffffff;
+}
+
+/* 顶部一条彩虹细线，所有页面都有；纯装饰，不占布局 */
+.VPNav::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--r27-rainbow);
+  pointer-events: none;
+}
+
+/* ---------- 首页 ---------- */
+
+.r27-hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.r27-hero-badge img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+.r27-hero-badge .r27-ver {
+  font: 700 13px/1 var(--vp-font-family-mono);
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--r27-ink);
+  background: var(--r27-paper);
+  border: 2px solid var(--r27-line);
+}
+@media (max-width: 639px) {
+  .r27-hero-badge { justify-content: center; }
+}
+
+.VPHero .name .clip {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 英雄图：角色立绘站在彩虹圆环上。装饰层在图片后面，文字区不受影响 */
+.r27-hero-art {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 480 / 516;
+  margin: 0 auto;
+}
+.r27-hero-art .ring,
+.r27-hero-art .arc {
+  position: absolute;
+  pointer-events: none;
+}
+.r27-hero-art .ring {
+  left: 50%;
+  top: 54%;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.r27-hero-art .ring.a { width: 92%; aspect-ratio: 1; border: 6px solid var(--r27-pink); opacity: 0.85; }
+.r27-hero-art .ring.b { width: 74%; aspect-ratio: 1; border: 6px solid var(--r27-yellow); opacity: 0.9; }
+.r27-hero-art .ring.c { width: 56%; aspect-ratio: 1; border: 6px solid var(--r27-sky); opacity: 0.9; }
+.r27-hero-art .arc {
+  left: 4%;
+  top: -2%;
+  width: 92%;
+  height: auto;
+  opacity: 0.95;
+}
+.r27-hero-art .chara {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 959px) {
+  .r27-hero-art { width: min(80%, 300px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r27-hero-art .ring.a { animation: r27-spin 60s linear infinite; border-style: dashed; }
+  .r27-hero-art .ring.c { animation: r27-spin 40s linear infinite reverse; border-style: dashed; }
+  @keyframes r27-spin { to { rotate: 360deg; } }
+}
+
+/* 首页「27.02.00 新内容」：四张真实出图 + 一句话 */
+.r27-teaser {
+  max-width: 1152px;
+  margin: 8px auto 0;
+  padding: 0 24px 24px;
+}
+@media (min-width: 640px) { .r27-teaser { padding: 0 48px 24px; } }
+@media (min-width: 960px) { .r27-teaser { padding: 0 64px 24px; } }
+
+.r27-teaser h2 {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.r27-teaser > p {
+  margin: 0 0 16px;
+  color: var(--vp-c-text-2);
+}
+.r27-teaser-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.r27-tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid var(--r27-line);
+  background: var(--r27-paper);
+  color: var(--vp-c-text-1);
+  text-decoration: none !important;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.r27-tile:hover { border-color: var(--r27-pink); transform: translateY(-2px); }
+.r27-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+}
+.r27-tile b { display: block; padding: 10px 12px 2px; font-size: 16px; color: var(--r27-ink); }
+.r27-tile span { display: block; padding: 0 12px 12px; font-size: 14px; line-height: 1.5; color: var(--vp-c-text-2); }
+.r27-teaser-more { margin-top: 14px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .r27-tile { transition: none; }
+  .r27-tile:hover { transform: none; }
+}
+
+/* ---------- 发布页 ---------- */
+
+.r27-masthead {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 28px;
+  padding: 28px 24px 26px;
+  border-radius: 16px;
+  border: 2px solid var(--r27-line);
+  background: var(--r27-paper);
+  color: var(--r27-ink);
+}
+.r27-masthead::before {
+  /* 右侧的圆环装饰：只铺在右边，文字在左边 */
+  content: '';
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 300px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 22px,
+    var(--r27-pink) 22px 28px,
+    transparent 28px 50px,
+    var(--r27-yellow) 50px 56px,
+    transparent 56px 78px,
+    var(--r27-sky) 78px 84px,
+    transparent 84px 106px
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+.r27-masthead > * { position: relative; }
+.r27-masthead img.logo { display: block; height: 48px; width: auto; margin: 0 0 10px; }
+.r27-masthead .ver {
+  margin: 0;
+  font: 800 clamp(48px, 13vw, 88px) / 1 var(--vp-font-family-base);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--r27-ink);
+}
+.r27-masthead .code {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--r27-pink-deep);
+}
+.r27-masthead .meta { margin: 10px 0 0; color: var(--r27-ink); font-size: 15px; line-height: 1.7; max-width: 34em; }
+.r27-masthead .meta a { color: inherit; text-decoration: underline; }
+.r27-masthead .stripe {
+  display: block;
+  height: 6px;
+  margin: 18px -24px -26px;
+  background: var(--r27-rainbow);
+}
+
+.r27-note {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--r27-yellow);
+  background: var(--vp-c-bg-soft);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 每个功能一节：二级标题前面一个小圆环 */
+.vp-doc .r27-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vp-doc .r27-page h2::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 5px solid var(--r27-pink);
+  box-shadow: 0 0 0 3px var(--r27-yellow);
+  box-sizing: border-box;
+}
+
+.r27-feature {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 16px 0 12px;
+  align-items: start;
+}
+@media (min-width: 640px) {
+  .r27-feature { grid-template-columns: 240px 1fr; gap: 24px; }
+  .r27-feature.wide { grid-template-columns: 1fr; }
+}
+.r27-feature figure { margin: 0; }
+.r27-feature figure a { display: block; }
+.r27-feature figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid var(--r27-line);
+  background: #fff;
+}
+.r27-feature figure.crop img {
+  aspect-ratio: 900 / 560;
+  object-fit: cover;
+  object-position: top;
+}
+.r27-feature figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+.r27-feature .text > :first-child { margin-top: 0; }
+@media (max-width: 639px) {
+  .r27-feature figure { max-width: 360px; margin: 0 auto; }
+  .r27-feature.wide figure { max-width: none; }
+}
+
+.r27-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.r27-pair figure { margin: 0; }
+.r27-pair img { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid var(--r27-line); background: #fff; }
+.r27-pair figcaption { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--vp-c-text-2); }
+
+/* 横幅小图（段位认定 / 区域全达成 / 今日份的印章 / 收藏标签） */
+.r27-sprite { display: block; height: auto; max-width: 100%; margin: 0 0 8px; }
+
+/* 指令小标签（压过 .vp-doc ul / li + li 的默认圆点与间距） */
+.vp-doc ul.r27-cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  padding-left: 0;
+  list-style: none;
+}
+.vp-doc ul.r27-cmds li {
+  margin: 0;
+}
+.vp-doc ul.r27-cmds code {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--r27-line);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.vp-doc ul.r27-cmds.new code { border-color: var(--r27-pink); }
+
+.r27-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.r27-strip a { display: block; }
+.r27-strip img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 8px;
+  border: 2px solid var(--r27-line);
+  background: #fff;
+}
+@media (max-width: 479px) { .r27-strip { grid-template-columns: repeat(2, 1fr); } }
+
+/* 对比度：暗色下的说明文字与 AskAI 按钮 */
+.dark .r27-masthead .code { color: #ffa6d0; }
+.dark .r27-feature figure img,
+.dark .r27-pair img,
+.dark .r27-tile img,
+.dark .r27-strip img { border-color: var(--r27-line); }
+.dark .ask-fab,
+.dark .ask-send,
+.dark .ask-msg.user .ask-bubble {
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text);
+}
+.dark .ask-fab:hover,
+.dark .ask-send:hover:not(:disabled) {
+  background: var(--vp-button-brand-hover-bg);
+}
+
+@media (forced-colors: active) {
+  .r27-masthead,
+  .r27-tile,
+  .r27-note,
+  .vp-doc ul.r27-cmds code {
+    border-color: CanvasText;
+  }
+}

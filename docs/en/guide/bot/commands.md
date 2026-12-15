@@ -16,12 +16,59 @@ in the background, and the Bot automatically confirms and polls the server sessi
 Users must still confirm the operation summary and risks before submission. See [Section 8](#_8-account-editing-bulk-operations-v2-3).
 :::
 
+## New in 27.02.00 {#new-commands}
+
+> The player profile and one-code update open gradually; until they open for you, the bot stays silent on those commands. Full notes and sample images: [27.02.00 Release Notes](/en/guide/release-27).
+
+### View your player profile (scan once, read free later)
+
+| Command | Description |
+|---|---|
+| `我的档案` / `舞萌档案` / `mai档案` | Profile overview, travel partners, current missions |
+| `我的搭档` / `搭档亲密度` | Partner closeness and next gift progress |
+| `我的集章卡` / `集章卡` / `我的登录奖励` | Stamp card progress |
+| `我的区域` / `区域进度` | Area distances and completion |
+| `我的段位` / `段位记录` | Best score and pass state for each rank |
+| `我的足迹` / `舞萌足迹` | Plays per province |
+
+- The first time (or with no saved snapshot), the bot asks for one QR code and charges once (5 BREAK by default; the bot prompt is authoritative), then saves all six pages.
+- Later views of any page use **no QR code and no BREAK**, show the data timestamp, and include buttons to switch pages.
+- To fetch fresh data, append `刷新` (e.g. `我的档案 刷新`), which asks for a new QR code and bills as one query.
+
+### Update everything with one QR code
+
+| Command | Description |
+|---|---|
+| `一键更新` / `全部更新` / `更新全部` / `mai一键更新` | Send one fresh QR code within 5 minutes to update scores & play counts, upload to linked score sites, and refresh all six profile pages |
+
+- Billed like a normal score upload only; the profile costs nothing extra.
+- Once full fetch is open, **new unbound users** via `一键更新`, `mai绑定`, or direct QR also complete binding, sync, and profile save in a single QR scan (a second QR is only needed as a fallback if full fetch is unavailable or returns no score rows).
+
+### Zero-QR ticket and item reads (when saved)
+
+| Command | Description |
+|---|---|
+| `mai查票` / `查票` | Reads the saved ticket snapshot with its timestamp (**0 QR, 0 BREAK**); send `查票 刷新` / `mai查票 刷新` to force a live scan |
+| `mai状态` / `mymai` | Under single-use QR mode, its ticket section also displays the saved snapshot (**0 QR, 0 BREAK**) |
+| `mai道具` / `道具` / `我的库存` | Reads the saved item snapshot with its timestamp (**0 QR, 0 BREAK**) |
+| `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新` | Forces a live item scan (default 5 BREAK on success) and updates owned collectibles for song lookup and the forum profile |
+
+- Write operations (`发票`, `mai改道具`, `mai全解锁`, and batch edits touching items or unlocks) automatically invalidate the matching saved snapshot so stale counts are never shown.
+
+### 2027 rank courses & B50 preview
+
+| Command | Description |
+|---|---|
+| `段位表` / `段位表 <rank>` / `<rank>段位表` | Wooden dojo board; switches automatically to the 22 **2027 CiRCLE** courses at 2026-12-16 00:00 Beijing time. `段位表` alone lists all 22 ranks with buttons; single-rank images include buttons for neighbouring ranks and `我的段位`; supports `@user` |
+| `2027b50` / `DX2027b50` / `预览2027` / `2027预览` | Recalculates your current scores with CiRCLE constants and Rating rules ([rules](/en/guide/bot/advanced#dx2027-rating)) |
+
 ## 1. General Rules
 
+- Extra spaces inside a command name are tolerated, e.g. `我的 AWMC` or `猜 曲绘` (only the command name itself is merged; arguments still split on spaces).
 - The command prefix is determined by the platform configuration; this page writes no `/` by default.
-- Account and upload flows reference the triggering message; since the original message containing sensitive credentials is recalled first, group chat results use `@user` markers instead.
+- Account and upload flows reference the triggering message; group chat results may use `@user` markers.
 - Interactive flows generally support `取消`, `cancel`, `q`, `退出`, or `00` to cancel.
-- QR codes, official QR links, and Tokens are all sensitive credentials; the Bot tries to recall them first.
+- QR codes, official QR links, and Tokens are sensitive credentials. **The Bot no longer auto-recalls QR codes** — delete them yourself after sending in a group, or send them to the Bot privately; Tokens are still recalled when possible.
 - External calls generate a `Ref_ID`; if something goes wrong, provide it to an admin instead of sending a Token or UID.
 
 ## Description-based song search
@@ -47,16 +94,24 @@ Prompts are at most 4000 characters and reference images default to at most 8 MB
 | `同意用户协议 <full confirmation phrase>` | Confirm the agreement; sending the full confirmation phrase directly also works |
 | `撤回用户协议` | Withdraw consent for the current version |
 | `不同意共享我的数据` | Disable anonymized public sharing and training use of scores/Rating/trends (enabled by default; see [Terms](/en/guide/bot/terms#_4-2-public-data-and-training-use-enabled-by-default)) |
-| `mai账号` | View the account feature help |
-| `mai绑定` / `maibind` | Interactive bind or claim of a maimai account |
+| `同意共享我的数据` / `数据共享状态` | Re-enable data sharing / view current sharing status |
+| `qbind <QQ>` / `论坛绑定` | Bind your score-query QQ (email verification code) or link via forum OAuth; see [Basic Tutorial](/en/guide/bot/intro#viii-forum-account-binding-qbind) |
+| `qbind状态` / `qunbind` / `取消论坛绑定` | View bind status / paid unbind before rebinding / cancel an in-progress bind |
+| `nickname [new name]` | View or change your forum username (aliases `论坛改名` / `论坛用户名`) |
+| `切换兼容模式` / `标准模式` / `我的id` | Switch official QQ replies between plain text and Markdown cards / view your platform ID |
+| `mai账号` | View the account feature help and live pricing |
+| `mai绑定` / `maibind` | Interactive bind or claim of a maimai account; once full fetch is open, new users finish binding, sync, and profile save in one QR scan |
 | `mai绑定 <QR code or link>` | Submit and bind in one step |
 | `mai解绑` | Unbind the maimai account; also unbinds Diving Fish/Lxns inside this Bot (only AWMC NET scores remain); reply "确认删除" to confirm |
-| `mai状态` / `mymai` | View full account status; re-asks for the QR code when the cache is stale |
+| `mai状态` / `mymai` | View full account status; re-asks for the QR code when the cache is stale. Under single-use QR mode, its ticket section displays the saved snapshot when available (0 QR, 0 BREAK) |
 | `舞萌状态` / `mais` | Server failure-rate line chart + live status (see [Command Help](/en/guide/bot/advanced#_1-1-help-info)) |
+| `状态页` / `botstatus` / `about` | View the AWMC status page / render the Bot self-check status card / view Bot & team intro |
+| `mai上报 <type>` / `mai配额` | Report cabinet status to isMaiDown / view shared API quota usage |
 | `maiping` | Check AWMC API connectivity |
 | `mai地图` | View play regions (when supported) |
 | `mai预览` / `预览` | Query the account preview; costs 5 BREAK on success |
-| `mai道具` / `道具` | Query all items; costs 5 BREAK on success |
+| `mai道具` / `道具` / `我的库存` | When the player profile is open and a snapshot is saved, reads it directly (**0 QR, 0 BREAK**, with timestamp); otherwise scans live (5 BREAK on success) |
+| `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新` | Forces a live item scan (5 BREAK on success) and updates owned collectibles for song lookup checkmarks and the forum profile; `mai改道具` / `mai全解锁` invalidate the saved cache |
 | `mai门状态` / `查门` / `门状态` | Query Kaleidx Gate discovery, key, and clear status; costs 5 BREAK on success (see the v2-3 note below) |
 | `mai查询opt <version>` | Query the Mai2 option file |
 
@@ -136,7 +191,7 @@ Bind your maimai account with `mai绑定` first. For Diving Fish or Lxns uploads
 - Updates merge with existing snapshots: older records are preserved and achievements are replaced only when higher. A default **300-second** user cooldown starts only after a successful sync; failed pulls, quota rejection, or empty results do not start it, so you can retry immediately.
 - **FC/FS markers and PC counts are not refreshed** (existing FC/FS is kept via local snapshots, simply not extended). Send a fresh QR for a complete update; this path is not a full QR upload.
 - Quick updates are **free** and only spend the upstream separate "no QR" allowance (default 15m=20 / 1h=60 / 5h=200, adjustable with `mai配额设置 noqr ...`); it is not affected by the server-wide quota master switch. When the allowance runs out you are rejected — retry later or just send a QR.
-- Automatic updates now happen **during score queries** (B50 and similar score-image commands); no manual start is needed and **BREAK is no longer charged per hour**: when you query your own scores and local data is older than the default 6 hours, the latest scores are pulled without a QR before rendering; if the pull fails or times out (default 20 seconds) the old data is used as usual, so the query never fails.
+- Automatic updates now happen **during score queries** (B50 and similar score-image commands); no manual start is needed and **BREAK is no longer charged per hour**: when you query your own scores and local data is older than the default 6 hours, the latest scores are pulled without a QR before rendering; if the pull fails or times out (default 10 seconds) the old data is used as usual while the pull continues in the background, so the query never fails.
 - Frequency guards stack: 3 triggers per user per day by default, at least 30 minutes between attempts, only between 10:00 and 24:00, and a 30-minute circuit breaker after 3 consecutive upstream failures; only active in `beta` / `full` mode.
 - The default is **`off`**, so a default deployment does not auto-update until an admin enables it.
 - The old commands still work, but only as compatibility forms that uniformly reply "automatic updates now run during score queries": `mai自动更新` / `自动更新` / `查自动更新` / `mai查自动更新` / `自动更新关闭` / `mai自动更新关闭`. Send `u` to update right now.
@@ -152,17 +207,20 @@ Admins can adjust these with `BREAK配置 <key> <value>` (`auto_refresh_mode` al
 | `auto_refresh_stale_hours` | `6`, only trigger when local scores are older than this many hours |
 | `auto_refresh_daily_limit` | `3`, maximum triggers per user per day |
 | `auto_refresh_active_hours` | `10-24`, allowed trigger hours (Beijing time) |
-| `auto_refresh_timeout_seconds` | `20`, maximum seconds to wait before a score query; old data is used on timeout |
+| `auto_refresh_timeout_seconds` | `10`, maximum seconds to wait before a score query; old data is used on timeout |
 | `auto_refresh_noqr_reserve_percent` | `30`, disable automatic updates when the no-QR allowance drops below this percentage, keeping it for manual `u` |
 
 ## 4. Direct QR & PC
 
 Sending `SGWCMAID...` or a supported official link directly triggers a PC sync,
-then uploads to Diving Fish, Lxns, or both according to binding status. If no
-score tracker is bound, only the PC is synced.
+then uploads to Diving Fish, Lxns, or both according to binding status (if no
+score tracker is bound, only the PC is synced). Once full fetch is open, the same
+QR scan also refreshes the six profile pages, and new unbound users finish binding
+and sync in a single scan.
 
 | Command | Description |
 |---|---|
+| `一键更新` / `全部更新` / `更新全部` / `mai一键更新` | Send one fresh QR within 5 minutes to update scores/PC, linked score-site uploads, and all six profile pages (rolls out gradually) |
 | `更新pc数` | Sync PC using cached or latest QR |
 | `我的pc数` | View personal PC stats |
 | `pc数 <song>` | View PC for a specific chart |
@@ -180,15 +238,12 @@ with the same `snapshot_id`. Full fields and examples are in
 
 ## 5. Rank Courses
 
-The default rank-course table uses the current CN server version, **PRiSM PLUS**.
-Query results render an image containing the LIFE rules, the 4 course tracks,
-song level/constant, personal best achievement, and anonymous sample stats
-aggregated from recent server-side scores.
+Rank course images use a wooden dojo board style and **switch automatically to the 2027 CiRCLE courses (22 ranks) at 2026-12-16 00:00 Beijing time**. Query results render LIFE rules, the 4 course tracks, song level/constant, personal best achievement (with an estimated life gauge), and anonymous sample stats aggregated from recent server-side scores.
 
 | Command | Description |
 |---|---|
-| `段位表` | View queryable rank lists and examples |
-| `段位表 <rank>` | Query a rank course, e.g. `段位表 真二段` |
+| `段位表` | List all 22 ranks with one-tap picker buttons |
+| `段位表 <rank>` | Query a rank course, e.g. `段位表 真二段`; includes buttons for neighbouring ranks and `我的段位` |
 | `<rank>段位表` | Same as above, e.g. `真二段段位表` |
 | `段位表 <rank> @user` | Render the target user's personal score display |
 
@@ -203,13 +258,22 @@ arcade results are authoritative".
 | Command | Description |
 |---|---|
 | `AWMC签到` / `签到` | Check in; available again 24 h after the last successful check-in |
+| `AWMC补签` / `补签` / `签到设置` | Make up yesterday's check-in (max 3/month, 30/60/90 BREAK) / switch check-in style |
 | `我的AWMC` | View BREAK, check-in streak, call stats, recent transactions, Season Pass mini progress bar, synced titles, invoice success/failure rate and `returnCode=0` stats (edit title & card display on the forum AWMC page) |
-| `AWMC帮助` | View pricing and reward details |
+| `AWMC帮助` / `BREAK统计` / `查看加成` / `小游戏上限` | View pricing & rewards / global BREAK stats / active check-in bonuses / daily mini-game caps |
+| `商店` / `商店购买` / `使用PASS` / `卡密商店` | Built-in BREAK shop, buy Double / FREEDOM / PASS, PASS info, external card-code store |
+| `兑换卡密 [code]` / `我的卡密` | Redeem BREAK / Double / FREEDOM / PASS card codes / view active bonuses |
+| `发红包` / `抢红包` / `红包状态` / `收回红包` | Group BREAK luck red packets (withdrawable after 90 s) |
+| `领取社群奖励` | Retroactively claim join-group / add-friend BREAK rewards |
+| `年度回顾` / `本群年度回顾` / `全服年度报告` / `我的成就` / `佩戴成就` / `成就排行` | 2026 annual review & achievement wall (off by default); see [Annual Review & Achievements (zh)](/guide/bot/annual) |
+| `我的圣诞树` / `挂圣诞树` / `收藏品` / `换装` / `卸下装扮` | Christmas tree poster, gifts, and permanent AWMC collection outfits; see [Christmas Tree & Collections (zh)](/guide/bot/wardrobe) |
 | `赛季` / `通行证` / `领赛季奖励 [level]` / `赛季排行` / `赛季称号` | Quarterly Season Pass (`YYYY-S1`–`S4`, off by default); earn cross-group EXP from check-in and games to claim BREAK, cards, and seasonal titles; manage titles and full rewards on the forum AWMC page. See [Quarterly Season Pass](/en/guide/bot/advanced#season-pass) |
-| `转账BREAK @用户 数量` | Transfer BREAK |
+| `我的邀请` / `邀请海报` / `填邀请码` / `接受邀请` / `认领拉群` / `回归` / `新手任务` / `邀请榜` / `推广角标` | Referral codes, posters, newbie tasks, group-invite rewards, and returning-player bonuses; see [Invites & Rewards (zh)](/guide/bot/invite) |
+| `转账 @user amount` / `转账BREAK …` | Transfer BREAK by `@`, QQ number, group nickname, or forum nickname |
 | `BREAK抽奖 [1-1000]` | Lottery; default 2 BREAK per draw |
-| `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets |
-| `mai查票` / `查票` | Query valid tickets (type, stock, expiry); currently 8 BREAK on success (no charge on failure; subject to `TKT` stock board limit-up/down adjustments); never shows the account UID |
+| `发票` / `fp <2/3/5>` | Request 2x, 3x, or 5x tickets (automatically invalidates the saved ticket snapshot) |
+| `mai查票` / `查票` / `查票 刷新` | When the player profile is open and a snapshot is saved, reads it directly with its timestamp (**0 QR, 0 BREAK**); send `查票 刷新` / `mai查票 刷新` (or query with no snapshot) for a live scan (currently 8 BREAK on success, no charge on failure; subject to `TKT` stock board adjustments); never shows the account UID |
+| `股市` / `K线` / `买入` / `卖出` / `做多` / `做空` / `平仓` / `我的持仓` / `借贷池` / `委托` / `我的委托` / `撤销委托` / `止盈` / `止损` / `跟单` / `开放跟单` / `我的跟单` / `取消跟单` / `股市加成` | BREAK stock market (off by default); full rules in [BREAK Stock Market (zh)](/guide/bot/stock) |
 
 ::: danger Irreversible tickets
 Tickets must be used on the cabinet once issued; do not stockpile them. Issuance cannot be undone.

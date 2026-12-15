@@ -2,6 +2,37 @@
 
 Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_TEAM?tab=feed).
 
+## December 2026
+
+### 2026/12/16 · 27.02.00 "The Real 27 not 67"
+
+<div class="r27-strip">
+<a href="/en/guide/release-27#player-profile"><img src="/images/release-27/profile.webp" width="720" height="1504" loading="lazy" decoding="async" alt="Player profile sample"></a>
+<a href="/en/guide/release-27#rank-courses"><img src="/images/release-27/rank_course_shin.webp" width="720" height="1711" loading="lazy" decoding="async" alt="Rank course table sample"></a>
+<a href="/en/guide/release-27#favourite-tag"><img src="/images/release-27/song_fav.webp" width="900" height="1453" loading="lazy" decoding="async" alt="Favourite tag sample"></a>
+<a href="/en/guide/release-27#player-profile"><img src="/images/release-27/stamp.webp" width="720" height="1236" loading="lazy" decoding="async" alt="Stamp card sample"></a>
+</div>
+
+Images use sample data. Full notes and larger images: [27.02.00 release notes](/en/guide/release-27). The player profile and one-code update open gradually; until they open for you the bot stays silent on those commands. The December 2026 entries before this one are only in the Chinese changelog.
+
+<Badge type="tip" text="New features" />
+
+- **Player profile (six pages)** — `我的档案` / `我的搭档` / `我的集章卡` / `我的区域` / `我的段位` / `我的足迹`. Scan one QR code the first time (one BREAK charge, 5 by default) and it is saved; later views need no QR code and cost nothing, and the image shows the data time. Add `刷新` to rescan (billed as one query). Each image has buttons to the other pages. See [Player profile](/en/guide/release-27#player-profile).
+- **One-code update & single-QR onboarding** — Send `一键更新` (aliases `全部更新` / `更新全部` / `mai一键更新`), then one fresh QR code within 5 minutes updates scores, play counts, uploads to linked score sites and the six profile pages. Billed like a normal score upload only. Once full fetch is open, brand-new unbound users via `一键更新`, `mai绑定`, or direct QR also finish binding, score/PC sync, score-site upload, and the six-page profile in a single QR scan (a second QR is only needed as a fallback if full fetch is unavailable or returns no score rows). See [One-code update](/en/guide/release-27#one-code-update).
+- **Zero-QR cached reads for tickets & items** — When the player profile is open and a saved snapshot exists, `mai查票` / `查票`, the ticket section of `mai状态` (`mymai`), and `mai道具` (`道具` / `我的库存`) read the saved snapshot directly with its timestamp, using no QR code and no BREAK. Force a live scan with `查票 刷新` (`mai查票 刷新`) or `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新`. Writes (`发票`, `mai改道具`, `mai全解锁`, and batch item/unlock edits) automatically invalidate the matching cache. See [Zero-QR ticket and item reads](/en/guide/release-27#saved-reads).
+- **Favourite tag** — Songs you favourited in the game get a yellow tag on the new B50 and the song score page (`info <song>`); a saved profile is required. See [Favourite tag](/en/guide/release-27#favourite-tag).
+- **2027 CiRCLE rank courses** — The rank courses become the 2027 CiRCLE set (22 ranks) and switch automatically at 2026-12-16 00:00 Beijing time; the old set is archived.
+
+<Badge type="info" text="Improvements" />
+
+- **Dojo-style rank table** — `段位表` is drawn as a wooden dojo board like the profile's rank page; `段位表` alone lists 22 ranks with buttons, and a single rank has buttons for its neighbours.
+- **CiRCLE is the default theme** — From 12/16, players who never chose a theme get CiRCLE score images. `2027b50` has been live since 12/14.
+- **Quieter "XX排名"** — Casual chat in groups no longer triggers the ranking command; if the song is not recognised the bot only replies when @-mentioned or when the message starts with `/`.
+
+<Badge type="warning" text="Balance changes" />
+
+- **DX2027 version reset** — Planned for 2026-12-16 04:00 Beijing time; check-in and make-up check-in are paused from 00:00 to 04:00. BREAK balance, PASS count and streaks are cleared; unclaimed red packets and fee-paid couple invitations are refunded to the sender first; today's lottery pool is cleared; stock holdings, leveraged positions and deposits are cleared and the market reopens. The achievement wall, outfits, remaining FREEDOM / double-card time, unredeemed card codes and 2026-S4 pass progress are kept. Compensation: an achievement starter bonus (half of the original rewards of your unlocked achievements, at most 200 BREAK) and a re-issue of the BREAK and PASS already claimed from the 2026-S4 pass (no experience). The streak reward stops growing after day 5, the first-check-in group bonus is +50%, and stock leverage is capped at 5x with hard limit-up/limit-down prices. See [DX2027 version reset](/en/guide/release-27#reset).
+
 ## October 2026
 
 ### 2026/10/29

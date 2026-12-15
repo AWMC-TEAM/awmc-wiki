@@ -4,6 +4,35 @@
 
 ## 2026 年 12 月
 
+### 2026/12/16 · 27.02.00「The Real 27 not 67」
+
+<div class="r27-strip">
+<a href="/guide/release-27#player-profile"><img src="/images/release-27/profile.webp" width="720" height="1504" loading="lazy" decoding="async" alt="舞萌档案示例图"></a>
+<a href="/guide/release-27#rank-courses"><img src="/images/release-27/rank_course_shin.webp" width="720" height="1711" loading="lazy" decoding="async" alt="段位表示例图"></a>
+<a href="/guide/release-27#favourite-tag"><img src="/images/release-27/song_fav.webp" width="900" height="1453" loading="lazy" decoding="async" alt="收藏标签示例图"></a>
+<a href="/guide/release-27#player-profile"><img src="/images/release-27/stamp.webp" width="720" height="1236" loading="lazy" decoding="async" alt="集章卡示例图"></a>
+</div>
+
+图为示例数据。完整说明与大图见 [27.02.00 更新说明](/guide/release-27)。舞萌档案和一键更新分批开放，没开放时发这些指令 Bot 不会回应。
+
+<Badge type="tip" text="功能追加" />
+
+- **舞萌档案（六页）** — `我的档案` / `我的搭档` / `我的集章卡` / `我的区域` / `我的段位` / `我的足迹`。第一次扫一张码（扣一次 BREAK，默认 5）后存档，之后再看不用二维码、不扣 BREAK，图上写明数据时间；指令后加 `刷新` 重新扫码更新（按一次查询扣费）。每页图下有按钮互相跳转。详见 [舞萌档案](/guide/release-27#player-profile)。
+- **一键更新与新用户一码绑定** — 发 `一键更新`（别名 `全部更新` / `更新全部` / `mai一键更新`），5 分钟内发一张新二维码，同时更新成绩、PC 数、已绑定查分器的上传和六页档案；只按平时上传成绩扣费，档案不另外收费。全量拉取开放后，没绑定过舞萌账号的新用户通过 `一键更新`、`mai绑定` 或直发二维码，也能用同一张码一次完成绑定、同步成绩与 PC、上传查分器和保存档案（仅全量接口不可用或未返回成绩数据时才需第二张码）。详见 [一键更新](/guide/release-27#one-code-update)。
+- **查票与道具优先读存档（0 码 0 BREAK）** — 舞萌档案开放且已有存档时，`mai查票` / `查票`、`mai状态`（`mymai`）里的票券和 `mai道具`（`道具` / `我的库存`）直接读取已保存的数据并标明时间，不用二维码也不扣 BREAK；强制实时扫码发 `查票 刷新`（`mai查票 刷新`）或 `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新`。`发票`、`mai改道具`、`mai全解锁` 等写操作会自动令对应旧存档失效。详见 [查票和道具免扫码](/guide/release-27#saved-reads)。
+- **收藏标签** — 游戏里收藏的歌，在新版 B50 和单曲成绩页（`info 曲名`）上带黄色「收藏」标，需要有已保存的舞萌档案。详见 [收藏标签](/guide/release-27#favourite-tag)。
+- **2027 CiRCLE 段位课题** — 段位课题换成 2027 CiRCLE 版本（22 个段位），2026/12/16 00:00（北京时间）自动切换，旧课题自动归档。
+
+<Badge type="info" text="优化" />
+
+- **段位表道场木牌样式** — `段位表` 的图改成和「我的段位」同一套道场木牌画风；只发 `段位表` 会列出 22 个段位并带按钮，单个段位图下带相邻段位按钮。
+- **默认 CiRCLE 主题** — 12/16 起没手动选过主题的玩家，成绩图默认 CiRCLE 圆环样式；`2027b50` 已在 12/14 上线。
+- **聊天不再误触「XX排名」** — 群里随口说「XX 排名」时，认不出是哪首歌就保持安静；只有 @Bot 或用 `/` 开头时才提示。
+
+<Badge type="warning" text="平衡调整" />
+
+- **DX2027 版本重置** — 按计划 2026/12/16 04:00（北京时间）执行，00:00–04:00 签到与补签暂停。BREAK 余额、PASS 次数、连续签到清零；未领红包和收费的情侣邀请先退给发起人再清零；当日抽奖池清空；股市持仓、杠杆仓位和存款清空，重置后重新开市。成就墙、装扮、FREEDOM / 双倍卡剩余时长、未兑卡密、2026-S4 通行证进度保留。补偿：成就启动金（已解锁成就原奖励的一半，每人最多 200 BREAK）、2026-S4 通行证已领的 BREAK 与 PASS 补发（不补经验）。连签奖励过第 5 天不再逐日增长，群内首签加成 +50%，股市杠杆上限 5 倍并启用硬涨跌停。详见 [DX2027 版本重置](/guide/release-27#reset)。
+
 ### 2026/12/14
 
 <Badge type="tip" text="功能追加" />

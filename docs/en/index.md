@@ -3,14 +3,14 @@
 layout: home
 
 hero:
-  name: "AWMC TEAM & Services"
-  text: "Building the Ultimate maimai Platform"
-  tagline: "Official Documentation, Features, and Usage Guide"
-  image:
-    src: "/images/logo_light.png"
-    alt: AWMC Logo
+  name: "27.02.00"
+  text: "The Real 27 not 67"
+  tagline: "AWMC Bot for maimai DX 2027 CiRCLE: player profile, one-code update, dojo-style rank courses, favourite tags."
   actions:
     - theme: brand
+      text: What's new in 27.02.00
+      link: /en/guide/release-27
+    - theme: alt
       text: Get Started
       link: /en/guide/getting-started
     - theme: alt
@@ -28,3 +28,20 @@ features:
     details: An active community and a generous group owner who gives out perks daily.
 
 ---
+
+<section class="r27-teaser" aria-labelledby="r27-teaser-title">
+
+<h2 id="r27-teaser-title">What's new in 27.02.00</h2>
+
+These are real images drawn by the bot, with sample data. Open a tile to see how it works.
+
+<div class="r27-teaser-grid">
+<a class="r27-tile" href="/en/guide/release-27#player-profile"><img src="/images/release-27/profile.webp" width="720" height="1504" loading="lazy" decoding="async" alt="Player profile sample"><b>Player profile</b><span>Scan once. Profile, partners, stamp cards, areas, rank and footprints are saved.</span></a>
+<a class="r27-tile" href="/en/guide/release-27#rank-courses"><img src="/images/release-27/rank_course_shin.webp" width="720" height="1711" loading="lazy" decoding="async" alt="Dojo-style rank course table sample"><b>Rank courses</b><span>A wooden dojo board, with buttons for all 22 courses.</span></a>
+<a class="r27-tile" href="/en/guide/release-27#favourite-tag"><img src="/images/release-27/song_fav.webp" width="900" height="1453" loading="lazy" decoding="async" alt="Song score page with a favourite tag"><b>Favourite tag</b><span>Songs you favourited in the game get a yellow tag on your score images.</span></a>
+<a class="r27-tile" href="/en/guide/release-27#one-code-update"><img src="/images/release-27/area.webp" width="720" height="975" loading="lazy" decoding="async" alt="My areas sample"><b>One-code update</b><span>One QR code updates scores, play counts, score sites and the profile.</span></a>
+</div>
+
+<p class="r27-teaser-more"><a href="/en/guide/release-27">Read the full 27.02.00 notes →</a>　<a href="/en/guide/bot/commands#new-commands">New commands →</a>　<a href="/en/guide/update">Changelog →</a></p>
+
+</section>

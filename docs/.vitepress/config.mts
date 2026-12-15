@@ -105,6 +105,7 @@ export default defineConfig({
         },
         nav: [
           { text: '首页', link: '/' },
+          { text: '27.02.00 更新说明', link: '/guide/release-27' },
           { text: '帮助文档', link: '/guide/introduction' },
           { text: '🎁 邀请有礼', link: '/guide/bot/invite' },
           { text: '开发指南', link: '/dev/' },
@@ -117,6 +118,7 @@ export default defineConfig({
               items: [
                 { text: 'AWMC 是什么?', link: '/guide/introduction' },
                 { text: '快速开始', link: '/guide/getting-started' },
+                { text: '27.02.00 更新说明', link: '/guide/release-27' },
                 { text: '更新日志', link: '/guide/update' }
               ]
             },
@@ -222,6 +224,7 @@ export default defineConfig({
         },
         nav: [
           { text: 'Home', link: '/en/' },
+          { text: '27.02.00 Release Notes', link: '/en/guide/release-27' },
           { text: 'Guide', link: '/en/guide/introduction' },
           { text: 'Dev', link: '/en/dev/' },
           { text: 'API Reference', link: '/en/dev/api-docs' }
@@ -233,6 +236,7 @@ export default defineConfig({
               items: [
                 { text: 'What is AWMC?', link: '/en/guide/introduction' },
                 { text: 'Getting Started', link: '/en/guide/getting-started' },
+                { text: '27.02.00 Release Notes', link: '/en/guide/release-27' },
                 { text: 'Changelog', link: '/en/guide/update' }
               ]
             },
