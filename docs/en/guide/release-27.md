@@ -6,7 +6,7 @@ description: AWMC Bot 27.02.00 "The Real 27 not 67" - player profile, one-code u
 <div class="r27-page">
 
 <header class="r27-masthead">
-<img class="logo" src="/images/release-27/circle-logo.webp?v=2" width="332" height="160" alt="maimai DX CiRCLE">
+<img class="logo" src="/images/release-27/dx2027-logo.webp" width="85" height="64" alt="maimai DX 2027 (China)">
 <p class="ver">27.02.00</p>
 <p class="code">The Real 27 not 67</p>
 <p class="meta">2026/12/16 · Released with maimai DX 2027 (CiRCLE). See the <a href="/en/guide/update">changelog</a> for entry-by-entry notes and <a href="/en/guide/bot/commands#new-commands">Commands</a> for every new command.</p>

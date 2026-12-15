@@ -6,7 +6,7 @@ description: AWMC Bot 27.02.00「The Real 27 not 67」：舞萌档案、一键�
 <div class="r27-page">
 
 <header class="r27-masthead">
-<img class="logo" src="/images/release-27/circle-logo.webp?v=2" width="332" height="160" alt="舞萌 DX CiRCLE">
+<img class="logo" src="/images/release-27/dx2027-logo.webp" width="85" height="64" alt="舞萌DX 2027">
 <p class="ver">27.02.00</p>
 <p class="code">The Real 27 not 67</p>
 <p class="meta">2026/12/16 · 随舞萌 DX 2027（CiRCLE）上线。逐条更新记录见<a href="/guide/update">更新日志</a>，所有新指令见<a href="/guide/bot/commands#新指令">指令调用</a>。</p>

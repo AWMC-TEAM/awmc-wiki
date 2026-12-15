@@ -11,8 +11,8 @@ const logo = computed(() => (isDark.value ? '/images/logo_dark.png' : '/images/l
   <div class="r27-hero-badge">
     <img :src="logo" alt="AWMC" width="60" height="40" />
     <img
-      src="/images/release-27/circle-logo.webp?v=2"
-      width="83"
+      src="/images/release-27/dx2027-logo.webp"
+      width="53"
       height="40"
       :alt="lang === 'en-US' ? 'maimai DX CiRCLE' : '舞萌 DX CiRCLE'"
     />
