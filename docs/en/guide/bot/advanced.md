@@ -656,7 +656,7 @@ Advanced query-bot commands and variants; daily users can skip this section.
 | `l镜代b50` / `l爽代b35` etc. | Recalculate B50/B35 with past-version constants |
 | `dx2026b35` | Colorful-era B35 |
 | `dx2025b50` | Recalculate 2025-version B35/B15 using the 2026-06-09 local snapshot and PRiSM constants |
-| `2027b50` / `DX2027b50` / `预览2027` | **DX2027 B50 preview**: recalculate your current scores with JP CiRCLE constants and CiRCLE Rating rules (B15 = PRiSM PLUS + CiRCLE, +1 per AP / AP+ inside B50; see below), rendered in the CiRCLE theme with Rating diff and largest constant changes; supports `@user` and tracker usernames; billed like `b50` |
+| `2027b50` / `DX2027b50` / `预览2027` | **DX2027 B50 preview**: recalculate your current scores with the China 2027 constants and CiRCLE Rating rules (B15 = PRiSM PLUS + CiRCLE, +1 per AP / AP+ inside B50; see below), rendered in the CiRCLE theme with Rating diff and largest constant changes; supports `@user` and tracker usernames; billed like `b50` |
 | `fcb50` / `fcallb50` | FC-oriented B50 |
 | `apb50` / `apallb50` | AP-oriented B50 |
 | `拟合b50` / `拟合b50全部` | Sort by fitted constants |
@@ -678,6 +678,20 @@ When the CN server updates to DX2027 (matching JP CiRCLE) on 2026-12-16, Rating 
 - The per-chart formula itself is unchanged: `floor(constant × min(achievement, 100.5%) × rank factor)`.
 
 `2027b50` already computes with these rules; regular `b50` totals may omit the AP bonus until external score trackers adopt the new formula.
+
+#### Constants and chart feel {#chart-constants}
+
+| Command | Aliases | Example | Description |
+|---------|---------|---------|-------------|
+| `切版变更` | `切版b50变更` `新版本b50变更` `原引继50` `引继50` `切版b50` | `切版变更` / `切版变更@someone` | Computes your B50 from your current scores under both the 2026 and 2027 rules, lists dropped, entered and re-rated charts, and splits the Rating change into constants, new-song pool and AP bonus. Ends with a few new-pool charts that are easy gains |
+| `定数变化` | `定数变更` `定数对比` | `定数变化` / `定数变化 双代-镜代` / `定数变化 14+ p2` | Compares constants between two versions. Defaults to China 2026 → 2027 |
+| `定数历史` | `历史定数` `历代定数` | `定数历史 潘` | One song's constants across versions |
+| `诈称榜` / `水谱榜` | `诈称谱面榜` / `水谱面榜` `水曲榜` | `诈称榜 14+` / `水谱榜 紫13-14 p2` | Sorted by fitted constant minus official constant. Without a filter it covers MASTER and Re:MASTER charts at 13.0 and above; a chart needs at least 500 players |
+| `诈称b50` / `水谱b50` | `诈称50` / `水谱50` | `水谱b50` / `水谱b50@someone` | Only charts that differ by 0.15 or more, top 50 by single-chart Rating, with no B35 / B15 split |
+| `分段达成率` | `分段达成` `同段达成率` `分段成绩` | `分段达成率 紫潘` | Median score and SSS / SSS+ rate for each 200-Rating band, with your band highlighted. Defaults to MASTER |
+
+- China 2026 constants are a snapshot from the day before the switch; 2027 constants come from the China 2027 game data. Japanese versions come from the community dataset dxdata, which is incomplete for early versions.
+- Band data comes from the Diving-Fish score archive; new or rarely played charts may have none.
 
 #### Analysis / Score Push / Battle
 

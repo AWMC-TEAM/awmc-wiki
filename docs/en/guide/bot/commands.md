@@ -61,6 +61,12 @@ Users must still confirm the operation summary and risks before submission. See 
 |---|---|
 | `段位表` / `段位表 <rank>` / `<rank>段位表` | Wooden dojo board; switches automatically to the 22 **2027 CiRCLE** courses at 2026-12-16 00:00 Beijing time. `段位表` alone lists all 22 ranks with buttons; single-rank images include buttons for neighbouring ranks and `我的段位`; supports `@user` |
 | `2027b50` / `DX2027b50` / `预览2027` / `2027预览` | Recalculates your current scores with CiRCLE constants and Rating rules ([rules](/en/guide/bot/advanced#dx2027-rating)) |
+| `切版变更` / `原引继50` | What the 2027 switch changes in your B50: dropped, entered, constant changes, AP bonus and suggested new charts ([details](/en/guide/bot/advanced#chart-constants)) |
+| `定数变化` / `定数变化 双代-镜代 14+` | Charts whose constant changed between two versions; defaults to China 2026 → 2027 |
+| `定数历史 <song>` | Constants of one song across versions |
+| `诈称榜` / `水谱榜`, optionally `14+` or `紫13-14` | Charts that feel harder / easier than their constant |
+| `诈称b50` / `水谱b50` | Your top 50 using only harder- / easier-than-rated charts |
+| `分段达成率 <song>` | Score distribution on a chart for each Rating band |
 
 ## 1. General Rules
 

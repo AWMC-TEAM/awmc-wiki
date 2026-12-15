@@ -22,6 +22,7 @@ Images use sample data. Full notes and larger images: [27.02.00 release notes](/
 - **Zero-QR cached reads for tickets & items** — When the player profile is open and a saved snapshot exists, `mai查票` / `查票`, the ticket section of `mai状态` (`mymai`), and `mai道具` (`道具` / `我的库存`) read the saved snapshot directly with its timestamp, using no QR code and no BREAK. Force a live scan with `查票 刷新` (`mai查票 刷新`) or `更新道具` / `刷新道具` / `更新库存` / `mai道具 刷新`. Writes (`发票`, `mai改道具`, `mai全解锁`, and batch item/unlock edits) automatically invalidate the matching cache. See [Zero-QR ticket and item reads](/en/guide/release-27#saved-reads).
 - **Favourite tag** — Songs you favourited in the game get a yellow tag on the new B50 and the song score page (`info <song>`); a saved profile is required. See [Favourite tag](/en/guide/release-27#favourite-tag).
 - **2027 CiRCLE rank courses** — The rank courses become the 2027 CiRCLE set (22 ranks) and switch automatically at 2026-12-16 00:00 Beijing time; the old set is archived.
+- **Constant and chart-feel lookups** — New commands `切版变更`, `定数变化`, `定数历史`, `诈称榜`, `水谱榜`, `诈称b50`, `水谱b50` and `分段达成率`. See [Constants and chart feel](/en/guide/bot/advanced#chart-constants).
 
 <Badge type="info" text="Improvements" />
 
