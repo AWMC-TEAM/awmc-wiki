@@ -1939,8 +1939,8 @@
         "tags": [
           "Charge"
         ],
-        "summary": "清空用户 Charge",
-        "description": "消耗 **5**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n清空用户 Charge（v2-3：会话制）",
+        "summary": "消耗一张持有的票券",
+        "description": "消耗 **5**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n1.60 服务端会忽略单纯改库存的写入，上游改为以合法的「用票游玩」消耗：一次只消耗一张，游玩次数 +1；没有持票时不写入；多张票需重复调用。账号持票期间，其他资料修改会被上游拒绝（4007）。",
         "security": [
           {
             "AWMCGatewayToken": []
@@ -1952,7 +1952,14 @@
           }
         ],
         "requestBody": {
-          "$ref": "#/components/requestBodies/Qrcode"
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketClearRequest"
+              }
+            }
+          }
         },
         "responses": {
           "200": {
@@ -3278,6 +3285,59 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         }
+      }
+    },
+    "/v1/music/unlock": {
+      "post": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "一键解锁乐曲 + MASTER + Re:MASTER（2027）",
+        "description": "消耗 **20**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n一次登录内解锁乐曲本体、MASTER、Re:MASTER；已拥有的会被跳过。兼容路径：/v1/music/unlock-all。 等上游升级后可用，在此之前返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MusicUnlockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "410": {
+            "$ref": "#/components/responses/UpstreamCapabilityMissing"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 20,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-needs-2027": true,
+        "x-aliases": [
+          "/v1/music/unlock-all"
+        ]
       }
     }
   },
@@ -4673,6 +4733,56 @@
           "summary": {
             "type": "object",
             "additionalProperties": true
+          }
+        }
+      },
+      "MusicUnlockRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "qrcode": {
+            "type": "string",
+            "description": "玩家二维码（SGWCMAID）"
+          },
+          "musicIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "description": "可选。省略时由上游按曲库选全部常规 DX 曲（10000 ≤ id < 100000，不含宴会场与 11879）；标准谱（id < 10000）只解锁本体；含 11879 会被拒绝"
+          },
+          "unlockMaster": {
+            "type": "boolean",
+            "default": true,
+            "description": "同时解锁 MASTER（仅谱面存在时）"
+          },
+          "unlockRemaster": {
+            "type": "boolean",
+            "default": true,
+            "description": "同时解锁 Re:MASTER（仅谱面存在时）"
+          }
+        }
+      },
+      "TicketClearRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "qrcode": {
+            "type": "string",
+            "description": "玩家二维码（SGWCMAID）"
+          },
+          "chargeId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "可选，指定要消耗的票种；省略时取第一张持有的票"
           }
         }
       }
