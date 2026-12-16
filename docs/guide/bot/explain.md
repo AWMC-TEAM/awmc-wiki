@@ -42,13 +42,9 @@
 
 ## AP/PM/AJ
 
-::: tips 提示
-这种评价在音游中广泛存在。
-:::
-
 全称<abbr title="国服在舞萌DX 2025后翻译为完美无缺">All Perfect</abbr>，是舞萌特殊评价的一种，需要谱面游玩过程中所有的Note都取得Perfect及以上评价。
 
-PM的说法来自移动端音游 Arcaea ，全称Pure Memory，与AP的条件类似，AJ的说法则来自街机音游 中二节奏 ，全称All Justice，与AP的条件类似。
+PM的说法来自移动端音游Arcaea，全称Pure Memory，与AP的条件类似；AJ的说法则来自街机音游中二节奏，全称All Justice，与AP的条件类似。
 
 ### AP+/理论
 
