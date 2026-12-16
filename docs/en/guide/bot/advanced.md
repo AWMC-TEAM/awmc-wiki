@@ -203,7 +203,7 @@ option text: `# 🎲 🎯 就决定是你了：第 N 个`.
 | Command | Description |
 |------|------|
 | `查歌 <keyword>` | Search by title / alias |
-| `找歌 <description>` / `帮我找<description>` / `语义查歌 <description>` | Combine jacket, genre, artist, BPM, level/constant clues; returns jackets, IDs and matching evidence |
+| `找歌 <description>` / `帮我找<description>` / `语义查歌 <description>` | Combine jacket, genre, artist, BPM, level/constant clues; visual descriptions apply hard filters first, then an AI model picks and explains candidates (admins can turn this off); returns jackets, IDs and matching evidence |
 | `查图` | Identify songs from cabinet photos, screenshots or jackets; aliases `识图查歌` / `图片查歌` / `截图查歌`. Attach an image, reply to one, or send it when prompted |
 | `下载曲目 <song ID>` | Return available ZIP / ADX / chart / audio links from the download site; aliases `下载谱面` / `search download`. Reports missing songs or connection failures |
 | `定数查歌 <constant>` | Search by constant |
@@ -238,6 +238,9 @@ Try **`帮我找黑白封面的东方歌`** (find a Touhou song with a black-and
 
 - Genre, jacket colour/monochrome, explicit numeric ranges, `曲师<full artist name>` and `SD` / `DX` are combined filters. Level/constant matches any difficulty unless one is specified, e.g. `紫谱` (MASTER).
 - Colour and monochrome come from real local jacket pixels, not inferred song titles. Monochrome requires mostly neutral pixels and meaningful dark/light regions; missing art never counts as evidence.
+- Casual level phrasing is also recognized, e.g. `应该是13+`, `紫谱14`.
+- For visual or impression clues (e.g. girl, piano, scenery), hard filters such as genre, colour and level are applied first, then an AI model picks and explains the candidates; admins can turn this step off.
+- The jacket-description index is now **v2**, covering objects in the picture (e.g. motorcycle, stars) and "looks like" comparisons (e.g. looks like the Hulk). Admins must rebuild the index before it takes effect.
 - Free-form visual clues use precomputed jacket descriptions and embeddings. They are possible matches, not probability estimates: verify the candidate art yourself.
 - Up to 6 candidates; shared SD/DX art is normally deduplicated. Tap a title/button or send `id <number>` for details.
 - Maximum 200 characters, 8-second per-user cooldown, 2 concurrent searches. Respects the group search switch and anti-cheating during guessing games/maidle. Quoted examples in ordinary chat do not trigger this command.

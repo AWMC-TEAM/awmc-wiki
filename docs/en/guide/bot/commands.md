@@ -79,7 +79,7 @@ Users must still confirm the operation summary and risks before submission. See 
 
 ## Description-based song search
 
-Send **`帮我找黑白封面的东方歌`**, or `找歌 <description>` / `语义查歌 <description>`, for candidate jackets, IDs and matching evidence. Combine jacket colours/monochrome with genre, artist, BPM and level/constant filters. Free-form visual clues require prebuilt descriptions and vectors; arbitrary sentences are not guaranteed to be understood. See [Song Search](/en/guide/bot/advanced#_2-2-song-search) for examples and limits.
+Send **`帮我找黑白封面的东方歌`**, or `找歌 <description>` / `语义查歌 <description>`, for candidate jackets, IDs and matching evidence. Combine jacket colours/monochrome with genre, artist, BPM and level/constant filters. Casual level phrasing is also recognized (e.g. `应该是13+`, `紫谱14`). For visual or impression descriptions, hard filters are applied first, then an AI model picks and explains candidates (admins can turn this off). The jacket-description index is now v2, covering objects in the picture (e.g. motorcycle, stars) and "looks like" comparisons (e.g. looks like the Hulk); admins must rebuild the index before it takes effect. Model judgments can still be wrong, so check the candidate jackets. See [Song Search](/en/guide/bot/advanced#_2-2-song-search) for examples and limits.
 
 ## AI Image Generation
 
