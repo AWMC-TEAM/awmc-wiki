@@ -83,7 +83,9 @@ Awi returns a collage of candidate jackets. Please check them yourself. For more
 
 ## 4. Context and reset
 
-- Each person has their **own context**, remembered for 30 minutes, so you can follow up with something like "the second one". Group and private chats are kept separate, so private messages never surface in a group.
+- Awi **remembers the last 14 days** of your conversations, separately for each person, so you can follow up with "the second one" or "that song from last time".
+- In private chat she sees everything you said in groups and in private; in a group she only continues the group conversation, so **private messages never surface in a group**.
+- Small things you mention, like favorite songs, charts you are practicing, or rating goals, are **kept long-term** and used in both groups and private chat (no real names, schools, phone numbers, or other personal details). Ask her to forget something, or send **`清空记忆`** to clear the chat history and what she remembers; affinity is kept.
 - You can also just **chat** with her. She keeps it short in groups to avoid flooding; for longer talks or detailed analysis, message her privately.
 - Chatting raises your **affinity** (it never drops and has a daily cap), and she talks more warmly as it grows. @ her with **`好感度`** to check it, or tell her what to call you and she will remember.
 - Send **`清空记忆`** (clear memory) to start over.
