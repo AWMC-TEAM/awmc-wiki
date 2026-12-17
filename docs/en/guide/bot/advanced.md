@@ -157,10 +157,11 @@ data corruption; you bear the risk yourself. See
 | `mai改道具 [itemKind itemId add/del]` | High-risk item mutation; default 100 BREAK on success (`awmc_item_upsert_cost` is hot-configurable and shown dynamically); bulk `upsert-all` is not exposed by the Bot |
 | `mai改资料` / `资料修改` / `改资料` | **Account editing hub**: one-click unlock, bulk editing, 14 profile edits and upload-session lookup (see [Command Reference](/en/guide/bot/commands#_8-account-editing-bulk-operations-v2-3)) |
 | `mai批量编辑` / `批量编辑` / `批量改` | Collect mixed-type edits and run them serially; flat **1500 BREAK for the entire batch**, charged once on the first confirmed success; paid QR continuation is not charged again; cancelling before execution is free. **Untested, strongly discouraged: up to about 30 minutes and very likely to get stuck** |
-| `mai全解锁 [music/master/remaster] [version ID]` | Unlock all music / MASTER / Re:MASTER (already-owned tracks are skipped); **1500 BREAK per successful run**. **Untested, strongly discouraged: up to about 30 minutes and very likely to get stuck** |
+| `mai全解锁 [all/music/master/remaster] [version ID]` | One-click unlock, default `all` = music + MASTER + Re:MASTER (already-owned tracks are skipped); **1500 BREAK per successful run**. **Untested, strongly discouraged: up to about 30 minutes and very likely to get stuck** |
 | `mai改门` / `mai改rating` / `mai改里程` / `mai改地图库存` / `mai改游玩次数` | v2-3 profile edits; 50 BREAK each (parameters accept plain names) |
 | `mai改段位` / `mai改阶级` / `mai改搭档` / `mai改角色` / `mai改亲密度` | v2-3 profile edits; 50 BREAK each |
-| `mai重置版本` | v2-3 version reset; 50 BREAK on success |
+| `mai重置版本` | v2-3 version reset, sending it alone goes straight to confirmation; 50 BREAK on success |
+| `mai清票 [2/3/5]` | Uses up one held multiplier ticket with a legitimate ticket play; no charge if none held; 50 BREAK on success |
 | `mai完成地图` / `mai推进地图` / `mai改登录奖励` | Temporarily disabled because upstream save verification keeps failing (5006), including their bulk-edit entry points |
 | `查进度` / `查任务` | Free progress lookup for your uploads, bulk tasks and background sync; aliases `mai查任务` / `查上传任务` / `查会话`. Admins may append `<session_id>` for an exact session lookup |
 

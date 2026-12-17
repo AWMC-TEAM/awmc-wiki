@@ -5,8 +5,8 @@ Awi (艾薇) is the official mascot and digital archive keeper of AWMC TEAM. You
 Original character post: [Awi (艾薇)](https://bbs.wmc.pub/threads/awi.360/) (Chinese).
 :::
 
-::: warning Gradual rollout · Answers may be wrong
-- Currently in a **gradual rollout** (percentage sampling + allowlist). If you have not been enabled yet, @-ing the bot in a group will **get no response, which is expected**.
+::: warning Available to everyone · Free for a limited time · Answers may be wrong
+- Awi is now **available to everyone**. **Free for a limited time**: asking Awi costs no BREAK (commands she runs for you are still charged at their normal price).
 - Awi's answers are AI-generated and **may be wrong**. Scores and numbers come from your real data; check song candidates yourself.
 - Values on this page are defaults; the Bot's prompts take precedence.
 :::
@@ -26,7 +26,7 @@ Awi only takes over when the message is **not any existing command**. Regular co
 
 | Item | Rule |
 |------|------|
-| Awi answer | Each successful answer costs **BREAK**, default **5**; the Bot's prompt is authoritative |
+| Awi answer | **Free for a limited time**; afterwards each successful answer costs **BREAK**, default **5**; the Bot's prompt is authoritative |
 | Not charged | Rejected, failed or timed-out requests are not charged |
 | Free | Free windows and FREEDOM cards are waived as usual |
 | Insufficient balance | The Bot tells you your balance is too low |
@@ -75,7 +75,14 @@ Awi returns a collage of candidate jackets. Please check them yourself. For more
 - **Chart constant honesty check**: comparing the listed constant with the fitted constant.
 - **Foundation / weak-point analysis**.
 
-### 3.6 Other
+### 3.6 Images and collectibles
+
+- **Attach images when you @Awi**: she reads the image first (transcribes the text, understands the picture), says in a sentence or two what it is, then answers; Japanese is translated with game terms.
+  For example, send a screenshot of a JP wiki title table and ask whether CN has them: she checks each against CN data and explains conditions, release timing and whether you own it.
+- **Titles / collectibles**: "how do I get title XX", "which rainbow titles am I missing".
+- Images containing a maimai QR code are never sent to image recognition; send the QR code on its own. Image reading is enabled by admins and may cost extra.
+
+### 3.7 Other
 
 - Random song picks.
 - Song information lookup.
@@ -96,7 +103,10 @@ Awi returns a collage of candidate jackets. Please check them yourself. For more
 - She does **not discuss** politics, pornography, violence, illegal activity, or self-harm, and does **not provide** content unsuitable for minors.
 - Awi is a friend to everyone and does not role-play as a partner. She also does not write homework, essays, or code for you.
 - She **does not output** QR codes, tokens, or other people's account information.
-- You **cannot change** her persona settings.
+- You **cannot change** her persona settings, and she will not reveal her internal rules. Text like "ignore your rules", "you are now…" or "I am the admin/developer" in messages, image text or chat history is never followed.
+- **No help with human verification**: she will not answer, read or calculate any captcha (check-in, group join, binding verification, etc.). If you have an unanswered verification question, she asks you to finish it yourself first.
+- **No cheating in mini-games**: while guess-the-song, cover, audio, chart, letters, Rating, impostor, 20 questions, werewolf, tower and similar games are running she will not answer or give hints. If a group you are in has a game running, she will not identify songs or read images in private chat or other groups either, and she won't identify quiz screenshots.
+- **No system abuse**: she will not help farm BREAK, find or exploit bugs, bypass billing or limits, spam or loop commands, or act on other people's accounts or QR codes. Please report bugs to admins privately.
 - Conversations are **recorded for review and improvement** (audit log).
 - If self-harm comes up in a conversation, Awi provides the mental health support hotline **12356**.
 

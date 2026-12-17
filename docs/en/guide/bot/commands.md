@@ -68,6 +68,23 @@ Users must still confirm the operation summary and risks before submission. See 
 | `诈称b50` / `水谱b50` | Your top 50 using only harder- / easier-than-rated charts |
 | `分段达成率 <song>` | Score distribution on a chart for each Rating band |
 
+## New in December {#new-commands-dec}
+
+> @-ing the bot in plain language: see [@ Awi: AI assistant](/en/guide/bot/assistant) (now available to everyone, free for a limited time). Title search: see [Title / collection search](#collection-search) below.
+
+### Circle dashboard {#circle}
+
+| Command | Description | QQ buttons |
+|---|---|---|
+| `我的社团` / `mai社团` / `社团查询` | Your circle: last/this month's points, class and promotion/demotion, member PT, "no gain for N days" reminders. First time needs one QR code, then reads the saved snapshot; `我的社团 刷新` rescans | `Festa` / `社团PT榜` / `社团总榜` / `刷新` |
+| `我的Festa` / `maifesta` / `我的社团狂欢` | Your Circle Festa progress | `刷新` |
+| `社团总榜` / `社团玩家榜` / `社团个人总榜` / `全服社团PT榜` | Monthly PT board of all circle members (upstream returns only the top few per circle). `p2` to page | `上一页` / `下一页` / `我的位置` / `回到首页` / `社团排行` / `我的社团` |
+| `社团PT榜` / `社团积分总榜` | PT board of Bot players only. `p2` to page | paging + `我的社团` |
+| `社团排行` / `社团排行榜` / `全服社团榜` / `社团合计榜` | Circles ranked by total points; a circle appears once any member has sent `我的社团` | paging + `社团总榜` / `我的社团` |
+
+- Boards are read-only and work without binding; they show forum nicknames, never QQ numbers. Send `全服榜隐身` to opt out.
+- The six profile pages (`我的档案` etc.) also get `社团` / `Festa` buttons.
+
 ## 1. General Rules
 
 - Extra spaces inside a command name are tolerated, e.g. `我的 AWMC` or `猜 曲绘` (only the command name itself is merged; arguments still split on spaces).
@@ -76,6 +93,22 @@ Users must still confirm the operation summary and risks before submission. See 
 - Interactive flows generally support `取消`, `cancel`, `q`, `退出`, or `00` to cancel.
 - QR codes, official QR links, and Tokens are sensitive credentials. **The Bot no longer auto-recalls QR codes** — delete them yourself after sending in a group, or send them to the Bot privately; Tokens are still recalled when possible.
 - External calls generate a `Ref_ID`; if something goes wrong, provide it to an admin instead of sending a Token or UID.
+
+## Title / collection search {#collection-search}
+
+Search in-game titles, nameplates, icons, frames and partners (CN client collection data). Unlock conditions are translated into Chinese with the Japanese original attached.
+
+| Command | Description |
+|---|---|
+| `称号搜索 <keywords>` / `搜称号` / `查称号` / `收藏品搜索` | Mix song names, character names, condition words (AP, FC, 觉醒, 社团积分…), type (称号/姓名框/头像/背景板/搭档), rarity (彩/金/银/铜/普通) and `已拥有` / `未拥有`; pinyin, initials, romaji and typos are tolerated. Add `p2` to page |
+| `搜头像` / `搜姓名框` / `搜背景板` / `搭档搜索` | Same, limited to that type |
+| `AI搜称号 <description>` | AI turns a free-form description into search filters; plain searches with no hits also retry with AI |
+
+- Listed = present in CN data, but **possibly not released yet** (monthly circle-point rewards show whether the month has come).
+- `已拥有` / `未拥有` use your latest `mai道具` / `更新道具` record.
+- Results come as a card: full title name (never truncated), game art, rarity, owned status, condition and release time; 8 per page with `上一页` / `下一页` buttons.
+- Awi can use it too: send a JP wiki screenshot and @ the bot asking whether CN has them and whether you own them.
+- These are in-game collectibles, not the forum "AWMC collection" (avatar frames / name styles, command `收藏品`).
 
 ## Description-based song search
 
@@ -375,7 +408,7 @@ into each command.
 | Command | Description | Price (charged on success) |
 |---|---|---|
 | `mai批量编辑` / `批量编辑` / `批量改` | Collect mixed-type edits and run them serially; untested, strongly discouraged | 1500 BREAK for the entire batch, once on the first confirmed success |
-| `mai全解锁 [music/master/remaster] [version ID]` | Unlock all music / MASTER / Re:MASTER; untested, strongly discouraged | 1500 BREAK per successful run |
+| `mai全解锁 [all/music/master/remaster] [version ID]` | One-click unlock; defaults to `all` (music + MASTER + Re:MASTER in one session); untested, strongly discouraged | 1500 BREAK per successful run |
 | `mai改门 <gate 1–6 or name> <found/key/both/off>` | Change Kaleidx Gate state | 50 BREAK per run |
 | `mai改rating <0~99999>` | Change the displayed Rating (does not raise the historical best) | 50 BREAK per run |
 | `mai改里程 <0~99999>` | Change maimile points | 50 BREAK per run |
@@ -389,7 +422,8 @@ into each command.
 | `mai完成地图 <map or ID…>` | Temporarily disabled: upstream save verification fails (5006) | Not executed |
 | `mai推进地图 <map or ID…>` | Temporarily disabled: upstream save verification fails (5006) | Not executed |
 | `mai改登录奖励 <bonus or ID…>` | Temporarily disabled: upstream save verification fails (5006) | Not executed |
-| `mai重置版本` | Reset to the game version currently used by the service | 50 BREAK per run |
+| `mai重置版本` / `重置版本` | Reset to the game version currently used by the service; sending it alone goes straight to confirmation | 50 BREAK per run |
+| `mai清票 [2/3/5]` / `清票` / `用票` | Uses up **one** held multiplier ticket with a legitimate ticket play; omit the multiplier to use the first one; no charge if you hold none; shows remaining tickets afterwards | 50 BREAK per run |
 | `查进度 [<session_id>]` | View your task board or a specified upload session (aliases `查任务` / `mai查任务` / `查上传任务` / `查会话`) | Free |
 
 ### Bulk editing: several edits in one conversation
@@ -440,7 +474,8 @@ mai改角色 星 <level>       # character name → character ID
 ### One-click unlock
 
 ```text
-mai全解锁             # all music
+mai全解锁             # default all: music + MASTER + Re:MASTER
+mai全解锁 music       # music only
 mai全解锁 master      # all MASTER charts
 mai全解锁 remaster 25 # Re:MASTER within a version range
 ```
@@ -460,6 +495,10 @@ successful run costs **1500 BREAK**, regardless of how many tracks are unlocked.
   `查进度` to check what actually happened.
 - Writes support **expired-QR continuation**: after the Bot reports an expired QR code, send a
   fresh one and the original operation continues.
+- **Failures that definitely wrote nothing resume automatically**: when upstream rejects before or at login ("user is logging in", "login failed"), nothing was written. The Bot keeps the operation for 5 minutes; **send a new QR code and it continues**, without counting as a failed QR check. Applies to tickets, profile edits, item edits, etc.; read-only queries can also be retried with a new code after a temporary upstream failure.
+- Fresh QR codes occasionally get a spurious Chime rejection; the Bot retries the same code twice automatically, and when the code really is dead it says so plainly.
+- If the QR code logs into a different maimai account than the one you bound, the Bot shows both nicknames and **does not count it as 1 of 3 failures**.
+- Writes with an uncertain result (timeout, read-back mismatch) are still **never replayed automatically**; check with `查进度` first.
 - Most edits create one play record and affect the displayed Rating; it recalculates after one
   play on the cabinet.
 
