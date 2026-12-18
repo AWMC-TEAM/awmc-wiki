@@ -167,15 +167,17 @@ A fast-paced **Push-Your-Luck** maimai trivia climb. Each cleared floor grows th
 A strategic **Red-vs-Blue** song-knowledge territory clash (1v1 or group teams) on a **3×3** (default) or **4×4** trait board. Shares the group game session lock with song guessing, Werewolf, and maidle.
 
 - **Deadlock-checked traits**: Every cell condition is verified against the local library (≥ 8 valid songs per cell) and checked via bipartite maximum matching so the entire board can be filled simultaneously with distinct songs.
+- **Cell rarity**: Cells are ranked by how many library songs match them; the fewer, the rarer. The rarest ~20% are **SSR**, up to 45% **SR**, up to 75% **R**, the rest **N**. Cells with the same match count share a tier. Empty cells show "SSR · N songs in library" at the bottom. Points: SSR 5 / SR 3 / R 2 / N 1.
 - **Smart cell selection & targeted claims**:
   - Send `<cell> <song/alias/#ID>` to claim a specific cell.
   - Send `<song/alias/#ID>` alone and the Bot auto-picks the highest-value eligible cell: **complete a winning line > block an opponent's winning line > claim center > lowest cell index**.
 - **Turns & Victory**:
   - No song can be reused in the same match (duplicates do not lose your turn); an invalid condition passes the turn to the opposing team.
-  - First team to complete a horizontal, vertical, or diagonal line wins (a full board or 2 consecutive double-timeout rounds settles by cell count).
+  - First team to complete a horizontal, vertical, or diagonal line wins immediately. A full board or 2 consecutive double-timeout rounds is settled by cell count first, then by the total rarity points of each side's cells; if still tied, it is a draw.
 - **Rewards & Season Pass**:
   - Default **30 BREAK/player** for a 3×3 win, **40 BREAK/player** for a 4×4 win, and **10 BREAK/player** for a draw.
   - Daily Bingo BREAK cap is **120 BREAK/player** (also bounded by the global mini-game cap); every completed match awards **+25 Season EXP** (up to 100/day).
+  - New achievements (group games): **Rare Find** (bronze) — personally claim 1 SSR cell; **Rarity Hunter** (gold) — personally claim 20 SSR cells in total (counted from matches after launch only).
 
 #### Maimai Bingo Commands
 
