@@ -3339,6 +3339,53 @@
           "/v1/music/unlock-all"
         ]
       }
+    },
+    "/v1/circle/point": {
+      "post": {
+        "tags": [
+          "Circle"
+        ],
+        "summary": "设置/增加本期社团积分",
+        "description": "消耗 **5**（配额分类：`write`，会话制，支持 `?sync=1`）。\n\n`point` 与 `add` 必须且只能传一个。账号需已加入社团；服务端对单次增量有上限（非首玩约 12），超出会被忽略并返回回读不一致（5006）。上游未升级时返回 410，不计费。",
+        "security": [
+          {
+            "AWMCGatewayToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sync"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CirclePointRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubscriptionRequired"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-gateway-cost": 5,
+        "x-quota-category": "write",
+        "x-session": true,
+        "x-needs-2027": true
+      }
     }
   },
   "components": {
@@ -4783,6 +4830,27 @@
             "type": "integer",
             "minimum": 1,
             "description": "可选，指定要消耗的票种；省略时取第一张持有的票"
+          }
+        }
+      },
+      "CirclePointRequest": {
+        "type": "object",
+        "required": [
+          "qrcode"
+        ],
+        "properties": {
+          "qrcode": {
+            "type": "string",
+            "description": "舞萌登录二维码内容"
+          },
+          "point": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "把本期社团积分设为该值（与 add 二选一）"
+          },
+          "add": {
+            "type": "integer",
+            "description": "本期社团积分增量，可为负（与 point 二选一）"
           }
         }
       }

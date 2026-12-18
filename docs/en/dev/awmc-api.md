@@ -100,6 +100,7 @@ Prefer `returnCode` in new clients; legacy clients may use `code === 0`.
 | POST | `/v1/item/upsert` | — | 20 | General item write (**high risk**; supports **batch `itemList`**, legacy style auto-converted) |
 | POST | `/v1/music/unlock` | `/v1/music/unlock-all` | 20 | One-shot unlock of songs + MASTER + Re:MASTER (**2027**, session-based); omit `musicIds?` to select all regular DX songs upstream; `unlockMaster?` / `unlockRemaster?` default true |
 | POST | `/v1/ticket/clear` | — | 5 | Consume one held ticket (session-based; on 1.60 it is consumed through a legal ticket play, play count +1, one per call; optional `chargeId`). While a ticket is held, other profile writes are rejected (4007) |
+| POST | `/v1/circle/point` | — | 5 | Set (`point`) or add (`add`, may be negative) this period's Circle Points, one of the two (session-based); the account must be in a circle; the server caps per-call gains (about 12 for a non-first play) and returns 5006 beyond that |
 | POST | `/v1/kaleidx-scope/upsert` | `/v1/kaleidx-gate/upsert`, `/v1/profile/kaleidx-gate` | 30 | Gate edit (**high risk**; `gateId` limited to **1–6**) |
 | POST | `/v1/user/upsert-all` | — | 25 | Combined write (**2027 restored**, session-based, ≤4 tracks total, exact-only, rejects `clearTicket`, **high risk**) |
 

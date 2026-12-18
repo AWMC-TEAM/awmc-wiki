@@ -103,6 +103,7 @@ apiBaseUrl: https://api.wmc.pub
 | POST | `/v1/item/upsert` | — | 20 | 通用道具写入（**高风险见上文**；支持**批量 `itemList`**，旧单件样式自动转换） |
 | POST | `/v1/music/unlock` | `/v1/music/unlock-all` | 20 | 一键解锁乐曲 + MASTER + Re:MASTER（**2027**，会话制）；`musicIds?` 省略时上游全选常规 DX 曲，`unlockMaster?` / `unlockRemaster?` 默认 true |
 | POST | `/v1/ticket/clear` | — | 5 | 消耗一张持有的票券（会话制；1.60 以合法用票游玩消耗，游玩次数 +1，一次一张；可选 `chargeId`）。持票期间其他资料修改会被拒绝（4007） |
+| POST | `/v1/circle/point` | — | 5 | 设置（`point`）或增加（`add`，可为负）本期社团积分，二选一（会话制）；需已加入社团，服务端对单次增量有上限（非首玩约 12），超出返回 5006 |
 | POST | `/v1/kaleidx-scope/upsert` | `/v1/kaleidx-gate/upsert`、`/v1/profile/kaleidx-gate` | 30 | 改门（**高风险见上文**；`gateId` 限 **1–6**） |
 | POST | `/v1/user/upsert-all` | — | 25 | 组合写入成绩/删成绩/道具（**2027 恢复**，会话制，合计 ≤4 条，拒绝清票与模糊模式，**高风险**） |
 

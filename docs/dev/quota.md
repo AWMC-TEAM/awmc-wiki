@@ -8,7 +8,7 @@ AWMC API 对有消耗（`cost > 0`）且需要有效订阅的接口提供**个�
 
 - **读取（`read`）**：查询账号基础数据、全量账号信息（`/v1/user/account-info`）、成绩、票券、道具、Festa / 社团 / 好友 / 旅行卡 / 推荐曲 / 排行榜 / 赛事 / 谱面基准、活动事件、Gate 开放状态、本地资源与跨分类检索（`/v1/select/*`，含别名 `/v1/select/unlock-plan`）、免扫码对手读取（`/v1/rival/data`、`/v1/rival/music`）等，默认额度相对更高。
 - **第三方同步（`read`）**：`POST /v1/update-lx` 与 `POST /v1/update-fish` 用于读取并同步外部成绩结果，按**读取**配额计算。
-- **写入（`write`）**：全部会话制写入与发送性质操作，包括成绩写入/模糊/删除（`/v1/music/*`）、通用及单类型道具写入（`/v1/item/upsert` 与 `/v1/item/upsert-{music,master,remaster,icon,title,plate,frame,partner}`）、组合写入（`/v1/user/upsert-all`）、购票（`/v1/charge`）、清票（`/v1/ticket/clear`）、改门（`/v1/kaleidx-scope/upsert` 及别名）、版本重置（`/v1/version/reset`）、账号资料修改（`/v1/user/{play-count,maimile,map-stock,rating,course-rank,class-rank,chara-slot,character,intimate,map-complete,map-challenge,login-bonus,favorite-music}` 及对应 `/v1/profile/*` 兼容别名）以及加入店铺社团（`/v1/circle/join`）。
+- **写入（`write`）**：全部会话制写入与发送性质操作，包括成绩写入/模糊/删除（`/v1/music/*`）、通用及单类型道具写入（`/v1/item/upsert` 与 `/v1/item/upsert-{music,master,remaster,icon,title,plate,frame,partner}`）、组合写入（`/v1/user/upsert-all`）、购票（`/v1/charge`）、清票（`/v1/ticket/clear`）、改门（`/v1/kaleidx-scope/upsert` 及别名）、版本重置（`/v1/version/reset`）、账号资料修改（`/v1/user/{play-count,maimile,map-stock,rating,course-rank,class-rank,chara-slot,character,intimate,map-complete,map-challenge,login-bonus,favorite-music}` 及对应 `/v1/profile/*` 兼容别名）、加入店铺社团（`/v1/circle/join`）以及社团积分（`/v1/circle/point`）。
 - **不占配额（`cost = 0`）**：`/v1/health`、`/v1/user/ping`、`/v1/charge/queue`、`/v1/upsert/continue`、`/v1/upsert/check`、`/me/*`、`/usage/failure-rate` 以及公开只读的收藏品图鉴 `/api/collection/*`。
 - **兼容别名同口径**：所有兼容别名与对应主路径共享同一配额分类。
 
