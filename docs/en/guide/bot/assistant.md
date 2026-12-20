@@ -75,17 +75,30 @@ Awi returns a collage of candidate jackets. Please check them yourself. For more
 - **Chart constant honesty check**: comparing the listed constant with the fitted constant.
 - **Foundation / weak-point analysis**.
 
-### 3.6 Images and collectibles
+### 3.6 Chart reading {#chart-reading}
+
+Awi opens the real chart and tells you the time, measure, buttons and speed of a section, then how to practise it.
+
+| How to ask | Example |
+|------|------|
+| Not sure what to ask | `这谱难在哪` (what makes this chart hard) |
+| By pattern | `BLACKBOX 那段纵连怎么打` (jacks; trills, spins, sweeps, BREAK runs, slide chains and more also work) |
+| By position | `1 分 20 秒那段怎么打`, `第 78 小节是什么` |
+| By rank course | `真二段考什么`, `真二段 rpg 转圈癖了怎么办` |
+
+UTAGE charts are not supported yet, and chart reading is unavailable while you are taking part in a mini-game.
+
+### 3.7 Images and collectibles
 
 - **Attach images when you @Awi**: she reads the image first (transcribes the text, understands the picture), says in a sentence or two what it is, then answers; Japanese is translated with game terms.
   For example, send a screenshot of a JP wiki title table and ask whether CN has them: she checks each against CN data and explains conditions, release timing and whether you own it.
 - **Titles / collectibles**: "how do I get title XX", "which rainbow titles am I missing".
 - Images containing a maimai QR code are never sent to image recognition; send the QR code on its own. Image reading is enabled by admins and may cost extra.
 
-### 3.7 Other
+### 3.8 Other
 
 - Random song picks.
-- Song information lookup.
+- Song information lookup, including [which area unlocks a song](/en/guide/bot/commands#map-songs).
 - Explaining how commands work.
 
 ## 4. Context and reset

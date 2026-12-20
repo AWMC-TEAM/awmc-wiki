@@ -78,12 +78,48 @@ Users must still confirm the operation summary and risks before submission. See 
 |---|---|---|
 | `我的社团` / `mai社团` / `社团查询` | Your circle: last/this month's points, class and promotion/demotion, member PT, "no gain for N days" reminders. First time needs one QR code, then reads the saved snapshot; `我的社团 刷新` rescans | `Festa` / `社团PT榜` / `社团总榜` / `刷新` |
 | `我的Festa` / `maifesta` / `我的社团狂欢` | Your Circle Festa progress | `刷新` |
-| `社团总榜` / `社团玩家榜` / `社团个人总榜` / `全服社团PT榜` | Monthly PT board of all circle members (upstream returns only the top few per circle). `p2` to page | `上一页` / `下一页` / `我的位置` / `回到首页` / `社团排行` / `我的社团` |
+| `社团总榜` / `社团排行` / `社团排行榜` / `全服社团榜` / `社团合计榜` | Circles ranked by the combined monthly PT of their top five members; a circle appears once any member has sent `我的社团`. `p2` to page | paging + `社员榜` / `我的社团` |
+| `社员榜` / `社团玩家榜` / `社团成员榜` / `社团个人总榜` / `全服社团PT榜` | Monthly PT board of all circle members (upstream returns only the top few per circle). `p2` to page | paging + `社团总榜` / `我的社团` |
 | `社团PT榜` / `社团积分总榜` | PT board of Bot players only. `p2` to page | paging + `我的社团` |
-| `社团排行` / `社团排行榜` / `全服社团榜` / `社团合计榜` | Circles ranked by total points; a circle appears once any member has sent `我的社团` | paging + `社团总榜` / `我的社团` |
 
+- **PT 异常 (abnormal PT)**: if a member gains points faster than normal play allows (about 1720 PT/day), they are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. It resets the next month.
+- If you edited circle points through the Bot, you and your circle are left out of the boards for that month.
 - Boards are read-only and work without binding; they show forum nicknames, never QQ numbers. Send `全服榜隐身` to opt out.
 - The six profile pages (`我的档案` etc.) also get `社团` / `Festa` buttons.
+
+### Songs by area {#map-songs}
+
+See which songs an area unlocks, or which area a song is in. Read-only: no QR code, no BREAK, no binding needed.
+
+| Command | Description |
+|---|---|
+| `区域曲目 <area>` | Every song in that area series, how it unlocks, at what distance, and whether the area is open, e.g. `区域曲目 黑蔷薇`; `区域曲目 黑蔷薇3` shows only the third |
+| `区域曲目 <song title / ID>` | Which area a song is in and whether you still need to travel for it |
+| `区域曲目` | Songs that still have to be unlocked by travelling |
+| `黑蔷薇区域有哪些歌` / `地獄在哪个区域` | Plain questions work too |
+
+Aliases: `区域歌曲` / `区域乐曲` / `区域查歌` / `查区域` / `地图曲目` / `地图歌曲` / `地图乐曲` / `地图查歌` / `查地图`.
+
+| Song label | Meaning |
+|---|---|
+| 已开放 (open) | Everyone can play it without travelling, **even if the area is closed** |
+| 需解锁 (locked) | Unlock it by travelling in its area |
+| 需开门 (gate) | Clear the matching KALEIDXSCOPE gate |
+| 国服已移除 (removed) | No longer playable on the China server |
+
+- Song lookup images and captions also show how a song is unlocked.
+- At most 14 areas are shown at once (the newest ones); use a more specific name to narrow it down.
+- These lookups are blocked in a group while a guessing game is running.
+- Data comes from the China client, so server-side changes are not visible. **The cabinet is authoritative.**
+
+<details>
+<summary>Sample images</summary>
+
+<img src="/images/release-27.02.04/map-black-rose.webp" width="900" height="2164" loading="lazy" decoding="async" alt="Black Rose areas: 11 areas and 12 songs">
+
+<img src="/images/release-27.02.04/map-to-unlock.webp" width="900" height="1975" loading="lazy" decoding="async" alt="Songs that still needed travelling on 2026-12-20">
+
+</details>
 
 ## 1. General Rules
 

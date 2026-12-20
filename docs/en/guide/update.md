@@ -4,6 +4,31 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/20 · 27.02.04
+
+<Badge type="tip" text="New features" />
+
+- **Songs by area** — `区域曲目 黑蔷薇` lists every song in an area series with how it unlocks, the distance and whether the area is open; `区域曲目 <song>` finds the area a song is in; `区域曲目` alone lists songs that still need travelling. Song lookups show the unlock method too. See [Songs by area](/en/guide/bot/commands#map-songs).
+
+<Badge type="info" text="Improvements" />
+
+- **Abnormal circle PT** — Members gaining points faster than normal play allows (about 1720 PT/day) are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. See [Circle dashboard](/en/guide/bot/commands#circle).
+- Fixed `我的段位` failing to render when normal, true and random rank records all exist; `关于` now shows the correct version.
+
+### 2026/12/20 · 27.02.03
+
+<Badge type="tip" text="New features" />
+
+- **Awi reads charts** — Ask about a pattern, a position or a rank course and she tells you when it happens, which buttons it uses and how fast it is, then how to practise it. See [Chart reading](/en/guide/bot/assistant#chart-reading).
+- **67 new achievements and the "Awi's Gifts" set** — 7 new cosmetics, plus an achievement wall and server-wide achievement ranking on the forum.
+- **Group games** — `舞萌bingo` cells now have SSR / SR / R / N rarity, which breaks ties; every cell filled in a group `填9格` game damages the server-wide boss, and rarer picks hit harder.
+
+<Badge type="info" text="Improvements" />
+
+- **Circle ranking** — `社团总榜` now ranks circles by the combined PT of their top five members; use `社员榜` for individuals. Players who edited scores or Rating stay off the leaderboards until they refresh their scores.
+- **B50 roast** — `锐评一下` has a new widescreen layout with your in-game nameplate.
+- Fixed reports marking old charts as first plays, song Rating not updating after constant changes, and repeated mentions for nicknames containing @.
+
 ### 2026/12/16 · 27.02.00 "The Real 27 not 67"
 
 <div class="r27-strip">

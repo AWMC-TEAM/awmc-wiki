@@ -213,6 +213,7 @@ option text: `# 🎲 🎯 就决定是你了：第 N 个`.
 | `分类查歌 <category>` | Search by category substring; lists all categories when nothing matches |
 | `版本查歌 <version>` | Search by version, e.g. `版本查歌 舞萌DX 2024` |
 | `拟合定数查歌 <value/range>` | Match fitted constant at display precision (2 decimals); alias `拟合查歌` |
+| `区域曲目 <area / song>` | Songs unlocked in an area, or the area a song is in; no argument lists songs that still need travelling. See [Songs by area](/en/guide/bot/commands#map-songs) |
 | `bpm查歌 <bpm>` | Search by BPM |
 | `曲师查歌 <artist>` | Search by artist |
 | `谱师查歌 <charter>` | Search by charter |
