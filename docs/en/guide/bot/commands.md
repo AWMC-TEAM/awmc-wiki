@@ -78,9 +78,9 @@ Users must still confirm the operation summary and risks before submission. See 
 |---|---|---|
 | `我的社团` / `mai社团` / `社团查询` | Your circle: last/this month's points, class and promotion/demotion, member PT, "no gain for N days" reminders. First time needs one QR code, then reads the saved snapshot; `我的社团 刷新` rescans | `Festa` / `社团PT榜` / `社团总榜` / `刷新` |
 | `我的Festa` / `maifesta` / `我的社团狂欢` | Your Circle Festa progress | `刷新` |
-| `社团总榜` / `社团排行` / `社团排行榜` / `全服社团榜` / `社团合计榜` | Circles ranked by the combined monthly PT of their top five members; a circle appears once any member has sent `我的社团`. `p2` to page | paging + `社员榜` / `我的社团` |
-| `社员榜` / `社团玩家榜` / `社团成员榜` / `社团个人总榜` / `全服社团PT榜` | Monthly PT board of all circle members (upstream returns only the top few per circle). `p2` to page | paging + `社团总榜` / `我的社团` |
-| `社团PT榜` / `社团积分总榜` | PT board of Bot players only. `p2` to page | paging + `我的社团` |
+| `社团总榜` / `社团排行` / `社团排行榜` / `社团总排行` / `全服社团榜` / `社团合计榜` | Circles ranked by the combined monthly PT of their top five members (or all members if fewer than five); a circle appears once any member has sent `我的社团`. `p2` to page | paging + `社员榜` / `我的社团` |
+| `社员榜` / `社团玩家榜` / `社团成员榜` / `社团个人总榜` / `全服社团PT榜` | Circle members ranked by their own PT this month, not limited to the top five; if you are missing, send `我的社团 刷新` or `一键更新` to add your PT. `p2` to page | paging + `社团总榜` / `我的社团` |
+| `社团PT榜` / `社团积分总榜` | PT board of Bot players only, not limited to the top five. `p2` to page | paging + `我的社团` |
 
 - **PT 异常 (abnormal PT)**: if a member gains points faster than normal play allows (about 1720 PT/day), they are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. It resets the next month.
 - If you edited circle points through the Bot, you and your circle are left out of the boards for that month.
