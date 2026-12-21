@@ -198,7 +198,7 @@ An Immaculate Grid–inspired **3×3 cross-axis song puzzle** where every match 
 
 - **3 Modes**:
   - `填9格` (Normal): mixed cross-axis conditions (≥ 6 valid songs per cell);
-  - `填9格 谱师` (Charter Special): 3 rows are famous charters (Expert/Master/Re:MASTER credits) × 3 column traits;
+  - `填9格 谱师` (Charter Special): 3 rows are famous charters (Expert/Master/Re:MASTER credits; joint charts and alter-ego credits count for the charter) × 3 column traits;
   - `填9格 困难` (Hard): stricter combinations including specific versions and narrower constants (≥ 2 valid songs per cell) with higher clear rewards.
 - **Deadlock-Free Grid & 6 Hearts**:
   - Every cell must satisfy **both** its row and column conditions; bipartite maximum matching guarantees 9 distinct song titles can fill the entire board.

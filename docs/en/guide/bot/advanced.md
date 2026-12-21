@@ -216,7 +216,7 @@ option text: `# 🎲 🎯 就决定是你了：第 N 个`.
 | `区域曲目 <area / song>` | Songs unlocked in an area, or the area a song is in; no argument lists songs that still need travelling. See [Songs by area](/en/guide/bot/commands#map-songs) |
 | `bpm查歌 <bpm>` | Search by BPM |
 | `曲师查歌 <artist>` | Search by artist |
-| `谱师查歌 <charter>` | Search by charter |
+| `谱师查歌 <charter>` | Search by charter; understands alter egos and joint credits (`谱师查歌 泸溪河` finds charts credited to BELiZHEL, `沙发` = サファ太, joint charts count for both) |
 | `试听 <song ID>` | Audio snippet (about 60 s, cut from around 20 %; trimmed and cached on first use) |
 | `<alias>是什么歌` | Look up a song by alias |
 | `id <song ID>` | Song details |
@@ -333,6 +333,7 @@ Difficulty can be prefixed, e.g. `白潘排名`, `我的白潘排名`. Casual ch
 | `<level><plate>进度` | Level plate progress, e.g. `13将进度`, `14+极进度` |
 | `段位表 [rank]` | Wooden dojo board rank course image; **switches automatically to 2027 CiRCLE (22 ranks) at 2026-12-16 00:00 Beijing time**. `段位表` alone lists all 22 ranks with buttons; single-rank images include neighbour-rank and `我的段位` buttons; supports @user |
 | `<rank>段位表` | Reverse form, e.g. `真二段段位表` |
+| `随机段位 [tier] [#number]` | Random rank course: 4 charts drawn from the tier's constant range, e.g. `随机段位 紫上级`; supports @user ([details](/en/guide/bot/commands#random-rank-course)) |
 | `我要上<score>分` | Target-score pushing (legacy list; for the multi-route version see "Score-Push Recommendations" under 2.12) |
 | `我要在<level>上<score>分` | Level-specific score-push recommendations |
 | `<level>分数列表` | Score list for that level |

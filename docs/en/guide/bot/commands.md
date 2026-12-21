@@ -60,6 +60,7 @@ Users must still confirm the operation summary and risks before submission. See 
 | Command | Description |
 |---|---|
 | `段位表` / `段位表 <rank>` / `<rank>段位表` | Wooden dojo board; switches automatically to the 22 **2027 CiRCLE** courses at 2026-12-16 00:00 Beijing time. `段位表` alone lists all 22 ranks with buttons; single-rank images include buttons for neighbouring ranks and `我的段位`; supports `@user` |
+| `随机段位` / `随机段位 <tier>` | Random rank course: 8 tiers (EXPERT / MASTER, 初级 to 超上级), 4 charts drawn at random from the tier's constant range, rendered like `段位表`. `#number` replays the same draw; supports `@user` ([details](#random-rank-course)) |
 | `2027b50` / `DX2027b50` / `预览2027` / `2027预览` | Recalculates your current scores with CiRCLE constants and Rating rules ([rules](/en/guide/bot/advanced#dx2027-rating)) |
 | `切版变更` / `原引继50` | What the 2027 switch changes in your B50: dropped, entered, constant changes, AP bonus and suggested new charts ([details](/en/guide/bot/advanced#chart-constants)) |
 | `定数变化` / `定数变化 双代-镜代 14+` | Charts whose constant changed between two versions; defaults to China 2026 → 2027 |
@@ -82,7 +83,8 @@ Users must still confirm the operation summary and risks before submission. See 
 | `社员榜` / `社团玩家榜` / `社团成员榜` / `社团个人总榜` / `全服社团PT榜` | Circle members ranked by their own PT this month, not limited to the top five; if you are missing, send `我的社团 刷新` or `一键更新` to add your PT. `p2` to page | paging + `社团总榜` / `我的社团` |
 | `社团PT榜` / `社团积分总榜` | PT board of Bot players only, not limited to the top five. `p2` to page | paging + `我的社团` |
 
-- **PT 异常 (abnormal PT)**: if a member gains points faster than normal play allows (about 1720 PT/day), they are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. It resets the next month.
+- **Rank changes**: each row of `社员榜`, `社团总榜` and `社团PT榜` shows ▲▼ / NEW / today's +N, compared with the last board before 00:00 today; `我的社团 刷新` shows your rank on both boards before and after the refresh.
+- **PT 异常 (abnormal PT)**: if a member gains points faster than normal play allows (about 1720 PT/day), they are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. It resets the next month. Two members of the same circle playing together both get ×2; a very large solo gain only counts if other members of the circle gained points over the same period. Flagged players no longer appear on the boards or in other members' `我的社团` (you still see your own tag); if your circle is flagged, `我的社团` shows a red flag under the circle name.
 - If you edited circle points through the Bot, you and your circle are left out of the boards for that month.
 - Boards are read-only and work without binding; they show forum nicknames, never QQ numbers. Send `全服榜隐身` to opt out.
 - The six profile pages (`我的档案` etc.) also get `社团` / `Festa` buttons.
@@ -327,6 +329,25 @@ Anonymous samples come from scores recently synced on the server that have not
 opted out of data sharing; low-sample or cold-start cases fall back to bundled
 samples. The footer marks the data source and notes "for practice reference;
 arcade results are authoritative".
+
+### Random rank course {#random-rank-course}
+
+A practice version of the arcade's random rank course (随机段位认定): 4 charts are drawn from the CN song list within the tier's constant range, never the same song twice and never UTAGE. Life rules match the arcade (data from LXNS).
+
+| Tier | Difficulty & constant | Starting life | Heal per song |
+|---|---|---|---|
+| EXPERT 初级 / 中级 / 上级 / 超上级 | EXPERT 7.0–9.6 / 9.7–11.6 / 11.7–12.5 / 12.6–13.9 | 700 / 600 / 500 / 400 | 50 |
+| MASTER 初级 / 中级 | MASTER·Re:MASTER 10.0–11.9 / 12.0–13.2 | 700 / 500 | 50 |
+| MASTER 上级 / 超上级 | MASTER·Re:MASTER 13.3–14.4 / 14.5–14.9 | 300 / 100 | 20 |
+
+| Command | Description |
+|---|---|
+| `随机段位` | List the 8 tiers and their rules, with one-tap buttons |
+| `随机段位 MASTER上级` | Draw a set; `紫上级`, `大师上级`, `exp初级`, `红超上级` and similar spellings all work |
+| `随机段位 MASTER上级 #1234` | Replay the same set by its number, so friends can compare on the same draw |
+| `随机段位 MASTER上级 @user` | Include that player's best achievements and estimated remaining life |
+
+Buttons below the image draw another set or switch to the neighbouring tier. Remaining life is the most favourable reading of your achievement, for practice only. Charts that need unlocking are not excluded; draw again if you get one you have not unlocked.
 
 ## 6. BREAK & Tickets
 

@@ -4,6 +4,19 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/21 · 27.02.05
+
+<Badge type="tip" text="New features" />
+
+- **Random rank course** — `随机段位 MASTER上级` draws 4 charts from the constant range of the arcade's random rank course, with the same life rules; @ someone to see their estimated remaining life, and use `#number` to replay a set with friends. 8 tiers from EXPERT 初级 to MASTER 超上级. See [Random rank course](/en/guide/bot/commands#random-rank-course).
+- **Charter alter egos** — `谱师查歌` understands alter egos and nicknames: `泸溪河` finds charts credited to BELiZHEL, `沙发` = サファ太, and joint charts count for both charters. `填9格 谱师` charter cells use the same data, so joint and alter-ego charts now fill them. Alter-ego data comes from ChiffonMai.
+- **Circle rank changes** — `社员榜`, `社团总榜` and `社团PT榜` show ▲▼ / NEW / today's gain on each row; `我的社团 刷新` shows your rank on both boards before and after the refresh.
+
+<Badge type="info" text="Improvements" />
+
+- **Abnormal circle PT** — Two members of the same circle playing together both get ×2; a very large solo gain needs other members gaining over the same period. Flagged players no longer appear on boards or in other members' `我的社团`, and a flagged circle shows a red flag in `我的社团`. See [Circle dashboard](/en/guide/bot/commands#circle).
+- Fixed score images showing the pre-reset friend battle grade.
+
 ### 2026/12/20 · 27.02.04
 
 <Badge type="tip" text="New features" />
