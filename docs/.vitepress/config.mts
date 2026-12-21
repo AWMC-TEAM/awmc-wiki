@@ -109,7 +109,8 @@ export default defineConfig({
           { text: '帮助文档', link: '/guide/introduction' },
           { text: '🎁 邀请有礼', link: '/guide/bot/invite' },
           { text: '开发指南', link: '/dev/' },
-          { text: 'API 调试', link: '/dev/api-docs' }
+          { text: 'API 调试', link: '/dev/api-docs' },
+          { text: '📮 问题反馈', link: 'https://bbs.wmc.pub/issues/' }
         ],
         sidebar: {
           '/guide/': [
@@ -146,12 +147,14 @@ export default defineConfig({
                 { text: '授权获取', link: '/guide/bot/verify'},
                 { text: '群管理后台', link: '/guide/bot/group-console'},
                 { text: '运行状态自检', link: '/guide/bot/botstatus'},
+                { text: '📮 反馈问题与建议', link: '/guide/bot/feedback'},
               ]
             },
             {
               text: '🎵 谱面下载站',
               items: [
-                { text: 'AstroDX 导入教程', link: '/guide/astrodx' }
+                { text: 'AstroDX 导入教程', link: '/guide/astrodx' },
+                { text: '下载站问题反馈', link: 'https://bbs.wmc.pub/issues/new?project_id=11' }
               ]
             },
             {
@@ -225,6 +228,7 @@ export default defineConfig({
         },
         nav: [
           { text: 'Home', link: '/en/' },
+          { text: 'Feedback', link: 'https://bbs.wmc.pub/issues/' },
           { text: '27.02.00 Release Notes', link: '/en/guide/release-27' },
           { text: 'Guide', link: '/en/guide/introduction' },
           { text: 'Dev', link: '/en/dev/' },
