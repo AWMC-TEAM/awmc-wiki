@@ -4,6 +4,18 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/21 · Feedback center
+
+<Badge type="tip" text="New features" />
+
+- **Forum feedback center** — Report problems and suggestions at [bbs.wmc.pub/issues](https://bbs.wmc.pub/issues/), split by project (Bot, forum, download site, chart preview, API, AWMCNET, Wiki, DC Hall). Submissions follow a form, similar reports are suggested as you type, you can vote, and progress is visible on the [board](https://bbs.wmc.pub/issues/board) and [roadmap](https://bbs.wmc.pub/issues/roadmap) with forum alerts on status changes. Threads from the old suggestion and Q&A forums have moved in with their links unchanged.
+- **Feedback from QQ** — `反馈 <text>` shows a preview, then `确认反馈` submits it; `我的反馈` lists your reports and `反馈进度 BOT-12` shows one. Bind your forum account with `qbind` first. See [Feedback](/en/guide/bot/feedback).
+- The download site, chart preview, AWMCNET, API platform and DC Hall pages now link to the feedback center.
+
+<Badge type="info" text="Improvements" />
+
+- **Forum sign-up requires a QQ number** — New accounts and email changes only accept a numeric QQ mailbox (`123456789@qq.com`); typing just the QQ number fills in the rest. Alias QQ mailboxes and other providers are no longer accepted, so the Bot can match accounts. Existing accounts are unaffected.
+
 ### 2026/12/21 · 27.02.05
 
 <Badge type="tip" text="New features" />

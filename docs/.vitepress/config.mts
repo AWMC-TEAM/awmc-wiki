@@ -264,7 +264,8 @@ export default defineConfig({
                 { text: 'Phigros Lookup', link: '/en/guide/bot/phigros' },
                 { text: 'Authorization', link: '/en/guide/bot/verify' },
                 { text: 'Group Console', link: '/en/guide/bot/group-console' },
-                { text: 'Status Self-check', link: '/guide/bot/botstatus' }
+                { text: 'Status Self-check', link: '/guide/bot/botstatus' },
+                { text: '📮 Feedback', link: '/en/guide/bot/feedback' }
               ]
             },
             {

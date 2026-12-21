@@ -4,6 +4,18 @@
 
 ## 2026 年 12 月
 
+### 2026/12/21 · 反馈中心
+
+<Badge type="tip" text="功能追加" />
+
+- **论坛反馈中心** — 问题和建议统一交到 [bbs.wmc.pub/issues](https://bbs.wmc.pub/issues/)：按 Bot、论坛、下载站、谱面预览、API、AWMCNET、Wiki、直流会馆分项目，提交时按模板填写并自动提示相似反馈，可以投票，有 [看板](https://bbs.wmc.pub/issues/board) 和 [路线图](https://bbs.wmc.pub/issues/roadmap) 看进度，状态变化在论坛提醒。原「功能建议」「V27 意见征集」「下载站 / BOT 提问区」的帖子已经搬进来，链接不变。
+- **QQ 里直接反馈** — `反馈 <内容>` 先出预览，再发 `确认反馈` 提交；`我的反馈` 看进度，`反馈进度 BOT-12` 查单条。需要先 `qbind` 绑定论坛账号。详见 [反馈问题与建议](/guide/bot/feedback)。
+- 下载站、谱面预览、AWMCNET、API 平台、直流会馆页面都加了「问题反馈」入口。
+
+<Badge type="info" text="优化" />
+
+- **论坛注册只认 QQ 号** — 新注册和修改邮箱只接受纯数字 QQ 号的 QQ 邮箱（`123456789@qq.com`），只填 QQ 号会自动补全；英文别名的 QQ 邮箱和其他邮箱不再接受，方便 Bot 对上账号。已有账号不受影响。
+
 ### 2026/12/21 · 27.02.05
 
 <Badge type="tip" text="功能追加" />
