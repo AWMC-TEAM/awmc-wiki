@@ -363,6 +363,8 @@ Buttons below the image draw another set or switch to the neighbouring tier. Rem
 | `领取社群奖励` | Retroactively claim join-group / add-friend BREAK rewards |
 | `年度回顾` / `本群年度回顾` / `全服年度报告` / `我的成就` / `佩戴成就` / `成就排行` | 2026 annual review & achievement wall (off by default); see [Annual Review & Achievements (zh)](/guide/bot/annual) |
 | `我的圣诞树` / `挂圣诞树` / `拆礼物` / `收藏品` / `换装` / `卸下装扮` | Christmas tree poster, hanging and opening gifts, and permanent AWMC collection outfits; see [Christmas Tree & Collections (zh)](/guide/bot/wardrobe) |
+| `歌曲接龙` / `接 <song>` / `结束接龙` / `接龙榜 [全服]` | Group co-op song chain; see [Song Chain](/en/guide/bot/season-pass#chain) |
+| `档案馆` / `档案馆提醒 开/关` | Progress and new-chapter reminders for the forum co-op puzzle; see [Awi's Archive](/en/guide/bot/advanced#archive) |
 | `赛季` / `通行证` / `领赛季奖励 [level]` / `赛季排行` / `赛季称号` | Quarterly Season Pass (`YYYY-S1`–`S4`, off by default); earn cross-group EXP from check-in and games to claim BREAK, cards, and seasonal titles; manage titles and full rewards on the forum AWMC page. See [Quarterly Season Pass](/en/guide/bot/advanced#season-pass) |
 | `我的邀请` / `邀请海报` / `填邀请码` / `接受邀请` / `认领拉群` / `回归` / `新手任务` / `邀请榜` / `推广角标` | Referral codes, posters, newbie tasks, group-invite rewards, and returning-player bonuses; see [Invites & Rewards (zh)](/guide/bot/invite) |
 | `转账 @user amount` / `转账BREAK …` | Transfer BREAK by `@`, QQ number, group nickname, or forum nickname |

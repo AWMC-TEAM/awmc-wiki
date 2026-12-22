@@ -1130,7 +1130,25 @@ An Immaculate Grid–style 3×3 cross-axis song puzzle generating a fresh random
 
 - **Rewards & Config (`break_config`)**: Clear rewards default to 25 (Normal) / 30 (Charter) / 35 (Hard) BREAK (+10 when total rarity ≥ 675, daily cap 100 BREAK) plus +25 Season Pass EXP (+10 when ending with ≥ 3 cells filled). Hot-configurable via `grid9_mode`, `grid9_beta_users`, `grid9_daily_break_cap`, `grid9_clear_break_normal`, `grid9_clear_break_charter`, `grid9_clear_break_hard`, and `grid9_rarity_bonus_break`.
 
-### 2.22 Player Profile & One-Code Update {#player-profile}
+### 2.22 Song Chain (歌曲接龙) {#chain}
+
+::: tip Full Guide
+See **[Season Pass & New Games · Song Chain](/en/guide/bot/season-pass#chain)** for link types, timers, combo scoring and rewards.
+:::
+
+Group co-op: each new song must share an **artist / charter / BPM / chart constant** with the current one, and the same kind of link cannot be used twice in a row. Group chat only, sharing the group game lock.
+
+| Command | Description |
+|------|------|
+| `歌曲接龙` / `舞萌接龙` | Start a game (or show the current song) |
+| `<song/alias/#ID>` / `接 <song>` | Answer; `接` accepts a partial title |
+| `结束接龙` | **Starter / admin**: end early and settle |
+| `接龙榜 [全服]` | Group or server-wide total score ranking and longest chain |
+| `接龙帮助` | Rules |
+
+- **Rewards & Config (`break_config`)**: from 5 songs, 2 BREAK per song you linked (3 by artist), plus 5 / 10 / 15 BREAK at 20 / 40 / 60 songs; daily cap 60 BREAK (also subject to the overall mini-game cap) and +15 Season Pass EXP per game. Hot-configurable via `chain_mode`, `chain_beta_users` and `chain_break_per_link`.
+
+### 2.23 Player Profile & One-Code Update {#player-profile}
 
 > Rolls out gradually; until open for you, the bot stays silent on these commands. See [27.02.00 Release Notes](/en/guide/release-27).
 
@@ -1148,6 +1166,17 @@ An Immaculate Grid–style 3×3 cross-axis song puzzle generating a fresh random
 - When a snapshot is saved, `查票`, the ticket section of `mai状态`, and `mai道具` also read it directly (**0 QR, 0 BREAK**); force a live scan with `查票 刷新` or `更新道具` / `mai道具 刷新`.
 
 ---
+
+### 2.24 Awi's Archive (艾薇的档案馆) {#archive}
+
+A server-wide co-op puzzle on the forum: [艾薇的档案馆](https://bbs.wmc.pub/archive/). All puzzles are solved on the forum page; the Bot only reports progress, without spoilers.
+
+| Command | Description |
+|------|------|
+| `档案馆` / `艾薇的档案馆` | Current chapter, progress, number of hints and next chapter time, with a link to the forum |
+| `档案馆提醒 [开\|关]` | Turn the new-chapter line shown at check-in on or off (once per chapter); without an argument, shows the current setting |
+
+- Both commands are free. Forum alerts are turned off separately on the archive page.
 
 ## Contact & Feedback
 

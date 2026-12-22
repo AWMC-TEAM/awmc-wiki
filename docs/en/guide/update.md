@@ -4,6 +4,20 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/22 · Song Chain
+
+<Badge type="tip" text="New features" />
+
+- **Song Chain** — Send `歌曲接龙` in a group to start. Each new song must share an artist, charter, BPM or chart constant with the current one, and the same kind of link cannot be used twice in a row. Just send a song title to answer. The timer drops from 60 to 25 seconds, and the group shares 3 lives.
+- **Rewards** — From 5 songs, each player earns BREAK for the songs they linked, with bonuses at 20 / 40 / 60 songs and Season Pass EXP. `接龙榜` shows your group's total scores and longest chain; `接龙榜 全服` is server-wide. See [Song Chain](/en/guide/bot/season-pass#chain).
+
+### 2026/12/22 · Awi's Archive
+
+<Badge type="tip" text="New features" />
+
+- **Awi's Archive** — A server-wide co-op puzzle is open on the forum at [bbs.wmc.pub/archive](https://bbs.wmc.pub/archive/), with chapters unlocking over time.
+- **Progress in QQ** — `档案馆` shows the current chapter, progress and next chapter time without spoilers. After a new chapter opens, check-in shows a one-line reminder once; send `档案馆提醒 关` to turn it off.
+
 ### 2026/12/22 · Christmas tree
 
 <Badge type="tip" text="New features" />

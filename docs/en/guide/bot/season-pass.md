@@ -1,7 +1,7 @@
 # Season Pass & New Games
 
 ::: tip In one sentence
-A cross-group quarterly **Lv.1–Lv.120 Season Pass** synced in real time between QQ and the AWMC Forum, paired with three new games: solo/co-op **Maimai Roguelike Tower**, strategic territory clash **Maimai Bingo**, and 3×3 cross-axis puzzle **Fill Mai 9-Grid (填Mai 9格)**. Daily check-ins, official group chat, Bot lookups, and mini-games all feed your Season Pass to unlock BREAK, bonus cards, and 6 tiers of seasonal limited titles up to the rainbow "Max Doctor" title.
+A cross-group quarterly **Lv.1–Lv.120 Season Pass** synced in real time between QQ and the AWMC Forum, paired with four new games: solo/co-op **Maimai Roguelike Tower**, strategic territory clash **Maimai Bingo**, 3×3 cross-axis puzzle **Fill Mai 9-Grid (填Mai 9格)**, and group co-op **Song Chain (歌曲接龙)**. Daily check-ins, official group chat, Bot lookups, and mini-games all feed your Season Pass to unlock BREAK, bonus cards, and 6 tiers of seasonal limited titles up to the rainbow "Max Doctor" title.
 :::
 
 ::: info Before you start
@@ -37,7 +37,7 @@ The curve adopts an **Arknights-style 6-stage progression**: fast early unlocks 
 
 ---
 
-## 2. How to Earn Season EXP (8 Core Sources)
+## 2. How to Earn Season EXP (9 Core Sources)
 
 Check-ins, chatting, score lookups, visiting the forum, and playing mini-games award Season EXP automatically with no sign-up required. Each source has its own daily cap so you can mix and match activities at your own pace.
 
@@ -50,6 +50,7 @@ Check-ins, chatting, score lookups, visiting the forum, and playing mini-games a
 | **Roguelike Tower** | `tower` | Settle a solo or co-op Tower climb: **floors cleared × 5 EXP**, plus **+10 EXP** bonus for cashing out safely (`见好就收`) | Floors × 5<br>(+10 safe cash-out) | 100 |
 | **Maimai Bingo** | `bingo` | Complete a 3×3 or 4×4 Red-vs-Blue Bingo match | **+25** / match | 100 |
 | **Fill Mai 9-Grid** | `grid9` | Play the 3×3 cross-axis puzzle (group co-op or DM solo): **+25 EXP** on full 9/9 clear, or **+10 EXP** when ending with ≥ 3 cells filled | Clear **+25**<br>(≥3 cells +10) | 100 |
+| **Song Chain** | `chain` | The chain reaches 5 songs and you linked at least 1 | **+15** / game | 60 |
 | **Forum Web Interaction** | `forum` | Log in to the AWMC Forum ([bbs.wmc.pub/awmc/season-pass](https://bbs.wmc.pub/awmc/season-pass)) to view the Season Pass page | **+20** / day | 20 |
 
 ::: tip Effortless Daily 300 EXP Route
@@ -223,6 +224,48 @@ An Immaculate Grid–inspired **3×3 cross-axis song puzzle** where every match 
 
 ---
 
+### 4.4 Song Chain (歌曲接龙) {#chain}
+
+A co-op game for the whole group: each new song must share one attribute with the current song, and you **cannot use the same kind of link twice in a row**. The timer gets shorter as the chain grows. Group chat only; it cannot run alongside guessing games, Werewolf, maidle, Bingo or 9-Grid.
+
+| Link | What counts | Base points |
+|------|-------------|-------------|
+| **Artist** (曲师) | Same artist name | 40 |
+| **Charter** (谱师) | A shared charter on the Master or Re:Master chart (aliases and collabs count) | 30 |
+| **BPM** | Same BPM | 20 |
+| **Chart constant** (定数) | A matching constant on the Master or Re:Master chart | 10 |
+
+- **Answering**:
+  - Send the song title, an alias or `#ID`. If you only remember part of the title, send `接 <title>` for a fuzzy match.
+  - The kind of link just used is unavailable for the next song. If a song fits several kinds, the highest-scoring available one counts.
+  - SD and DX versions with the same title are one song, each song can be used once per game, and Utage charts are excluded.
+- **Timer and lives**:
+  - 60 seconds each for songs 1–10, 45 for 11–20, 35 for 21–30, then 25.
+  - The group shares **3 lives**. A timeout costs one and reveals the version and first character of a song that fits; a timeout with no lives left ends the game.
+  - Wrong answers cost no lives, but after 3 wrong answers on the same step you must wait for the next song. Repeating a used song is not counted as wrong.
+- **Combo**: a link by a different player adds to the combo; every 5 combo gives +10% points, up to ×1.5. Two in a row by the same player, or a timeout, resets it.
+- **Clearing the library**: if no remaining song fits, the banned kind is allowed again; if there is still none, the group wins.
+- **No lookups during a game**: song search and filter commands are blocked in the group and for participants, including in DMs.
+- **Rewards & Season Pass**:
+  - Rewards start once the chain reaches **5 songs**: **2 BREAK** for each song you linked, or **3 BREAK** if linked by artist.
+  - When the chain reaches 20 / 40 / 60 songs, everyone who linked at least 3 also gets **5 / 10 / 15 BREAK**, cumulatively.
+  - Daily cap **60 BREAK** per player, also subject to the overall mini-game cap (send `小游戏上限` to check).
+  - In a game of 5 or more songs, everyone who linked at least one gets **+15 Season EXP** (daily cap 60).
+  - Players without a bound QQ can play but receive no BREAK or Season EXP; send `qbind` first.
+
+#### Song Chain Commands
+
+| Command | Aliases | Description |
+|---------|---------|-------------|
+| `歌曲接龙` | `舞萌接龙` | Start a game, or show the current song during one |
+| `<song/alias/#ID>` | — | Answer with the full title |
+| `接 <song>` | — | Answer with a partial title |
+| `结束接龙` | `停止接龙` | Starter or admin ends the game early; links so far still settle |
+| `接龙榜 [全服]` | `接龙排行` | Group or server-wide total score ranking, with the longest chain |
+| `接龙帮助` | `接龙规则` | Rules |
+
+---
+
 ## 5. Admin Hot-Config Reference (`BREAK配置`)
 
 Plugin admins can hot-edit these keys via `BREAK配置 <key> <value>` without restarting:
@@ -252,6 +295,9 @@ Plugin admins can hot-edit these keys via `BREAK配置 <key> <value>` without re
 | **Fill Mai 9-Grid** | `grid9_clear_break_charter` | `30` | Charter Special clear reward (BREAK) |
 | **Fill Mai 9-Grid** | `grid9_clear_break_hard` | `35` | Hard mode clear reward (BREAK) |
 | **Fill Mai 9-Grid** | `grid9_rarity_bonus_break` | `10` | Bonus BREAK when clearing with total rarity ≥ 675 |
+| **Song Chain** | `chain_mode` | `off` | Mode switch: `off` / `beta` / `on` |
+| **Song Chain** | `chain_beta_users` | `""` | Beta allowlist QQ numbers |
+| **Song Chain** | `chain_break_per_link` | `2` | BREAK per linked song (+1 when linked by artist); the daily cap is `chain` in `guess_daily_caps` |
 
 ---
 
