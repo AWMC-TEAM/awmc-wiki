@@ -261,7 +261,8 @@ A co-op game for the whole group: each new song must share one attribute with th
 | `<song/alias/#ID>` | — | Answer with the full title |
 | `接 <song>` | — | Answer with a partial title |
 | `结束接龙` | `停止接龙` | Starter or admin ends the game early; links so far still settle |
-| `接龙榜 [全服]` | `接龙排行` | Group or server-wide total score ranking, with the longest chain |
+| `接龙榜 [全服] [本周]` | `接龙排行` | Group or server-wide total score ranking, with the longest chain. Add `本周` for this week only or `p2` to change page; your own rank is shown separately when it is on another page |
+| `接龙榜 群榜 [本周]` | `接龙群榜` | Which group made the longest chain; other groups appear with masked IDs |
 | `接龙帮助` | `接龙规则` | Rules |
 
 ---

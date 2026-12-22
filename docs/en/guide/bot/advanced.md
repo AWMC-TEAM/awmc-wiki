@@ -1143,7 +1143,8 @@ Group co-op: each new song must share an **artist / charter / BPM / chart consta
 | `歌曲接龙` / `舞萌接龙` | Start a game (or show the current song) |
 | `<song/alias/#ID>` / `接 <song>` | Answer; `接` accepts a partial title |
 | `结束接龙` | **Starter / admin**: end early and settle |
-| `接龙榜 [全服]` | Group or server-wide total score ranking and longest chain |
+| `接龙榜 [全服] [本周]` | Group or server-wide total score ranking and longest chain; optionally this week only, `p2` for the next page |
+| `接龙榜 群榜 [本周]` | Groups ranked by their longest chain |
 | `接龙帮助` | Rules |
 
 - **Rewards & Config (`break_config`)**: from 5 songs, 2 BREAK per song you linked (3 by artist), plus 5 / 10 / 15 BREAK at 20 / 40 / 60 songs; daily cap 60 BREAK (also subject to the overall mini-game cap) and +15 Season Pass EXP per game. Hot-configurable via `chain_mode`, `chain_beta_users` and `chain_break_per_link`.
