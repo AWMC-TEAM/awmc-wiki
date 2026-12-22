@@ -4,6 +4,17 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/22 · Christmas tree
+
+<Badge type="tip" text="New features" />
+
+- **Open your gifts** — After gifts unlock at 00:00 on December 25 (Beijing time), open them one by one under your own tree on the forum and reply on the spot, or send `拆礼物` to the Bot in a private chat. Unopened gifts never reveal the sender early.
+- **Alerts and sent gifts** — The forum alerts you when a gift arrives, when gifts unlock and when someone replies. [Gifts I sent](https://bbs.wmc.pub/christmas/sent) shows whether each one has been opened.
+
+<Badge type="info" text="Improvements" />
+
+- **Redrawn tree** — The forum tree page, the Christmas plaza and the `我的圣诞树` poster share new artwork: a snowy cedar with lights, a halo star, candles on a lake and glass balls with song covers. Each of the four themes has its own night sky. See [Christmas Tree & Collections (zh)](/guide/bot/wardrobe).
+
 ### 2026/12/21 · Feedback center
 
 <Badge type="tip" text="New features" />
