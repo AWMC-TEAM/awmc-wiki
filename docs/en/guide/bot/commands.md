@@ -575,6 +575,9 @@ The following commands are limited to the Bot's super admins or plugin admins:
 | `封禁用户 <user> [reason]` | Ban a user |
 | `解封用户 <user>` | Unban a user |
 | `封禁列表` | View active bans |
+| `隐藏社团 <circle ID / #code / rough name> [member nickname]` | Remove a circle and its members from `社团总榜`, `社员榜` and `社团PT榜` (forum included). A name only lists candidates; confirm with the listed `#code`. Add a member nickname to narrow down duplicates (alias `社团隐藏`) |
+| `取消隐藏社团 <circle ID / #code / name>` | Show it again (aliases `解除隐藏社团` / `恢复社团`) |
+| `隐藏社团列表` | List hidden circles (aliases `社团隐藏列表` / `已隐藏社团`) |
 | `管理面板` / `WebUI` | View the WebUI address and config status |
 | `查看AWMC <user>` | View a user's BREAK profile |
 | `设置BREAK <user> <amount>` | Set the balance directly |

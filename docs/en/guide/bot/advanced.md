@@ -289,8 +289,8 @@ to audition.
 | `ab50` | All best 50 |
 | `刷新b50` | Force-refresh the score cache |
 | `同步b50` | Explicitly sync Diving Fish / Lxns scores into AWMC NET (requires confirmation) |
-| `合作b50` | Duo B50 comparison |
-| `合作a50` | Duo all-best-50 comparison |
+| `合作b50 @friend` / `合作b50 <friend's QQ number>` | Duo B50 comparison. In some groups QQ does not tell the Bot whom you mentioned; use the QQ number there |
+| `合作ab50 @friend` / `合作ab50 <friend's QQ number>` | Duo all-best-50 comparison (alias `合作a50`) |
 | `我有多菜` | Rating comparison chart |
 | `我在群里有多菜` | In-group Rating comparison |
 | `minfo <song ID/title/alias> [@user]` | Personal per-song scores for yourself or the selected user |
@@ -1178,6 +1178,27 @@ A server-wide co-op puzzle on the forum: [艾薇的档案馆](https://bbs.wmc.pu
 | `档案馆提醒 [开\|关]` | Turn the new-chapter line shown at check-in on or off (once per chapter); without an argument, shows the current setting |
 
 - Both commands are free. Forum alerts are turned off separately on the archive page.
+
+---
+
+### 2.25 Community Board (舞萌排行榜) {#community-board}
+
+Overall numbers for all bound players, free of charge. The boards only show totals, never QQ numbers or nicknames.
+
+| Command | Aliases | Description |
+|------|------|------|
+| `舞萌排行榜` | `舞萌排行` / `舞萌数据` / `舞萌总览` / `舞萌大数据` | One overview image covering everything below, with buttons to each page |
+| `队长分布` | `队长排行` / `队长榜` / `旅行伙伴分布` | Who everyone uses as leader (first travel partner slot). Forms of the same character count together; `队长分布 形态` splits them |
+| `本周在推` | `在推榜` / `大家在推什么` / `本周热推` | Charts played by the most people in the last 7 days, with total plays |
+| `人气投票` | `人气曲投票` / `本周人气曲` | Candidates and votes for this week's favourite song. Tap a button to vote, or send `人气投票 3` or `人气投票 <title>` |
+| `遗憾榜` | `遗憾排行` | MASTER and Re:MASTER charts with the most players stuck at 100.4%, just short of SSS+ |
+| `省份分布` | `省份排行` / `省份榜` / `都在哪打` | Province of each player's latest visit; provinces with fewer than 5 players are merged |
+| `上机时间` | `几点上机` / `上机时段` / `上机时间分布` | Hour and weekday of each player's latest visit |
+| `我的稀有度` | `稀有度卡` / `我的稀有度卡` / `装扮稀有度` | How many players share your nameplate, title, icon, frame and leader, and how many players your outfit is rarer than |
+
+- **Voting**: the candidates are the 8 songs most people were playing when the week began, renewed every Monday. One vote per person, changeable. Votes count by bound QQ number, so `qbind` first.
+- **我的稀有度** only shows your own outfit; it needs `qbind` and a bound maimai account.
+- **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; data refreshes every 15 minutes to 1 hour.
 
 ## Contact & Feedback
 
