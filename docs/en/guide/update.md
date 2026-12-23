@@ -4,6 +4,12 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/23 · Hiding from circle boards
+
+<Badge type="tip" text="New features" />
+
+- **Hiding from circle boards** — After `社团榜隐身` you no longer appear on `社员榜` or `社团PT榜`, and `社团总榜` drops your name and hides your circle's total, so nobody can pace their points against yours. `社团榜显示` brings you back. See [Circle dashboard](/en/guide/bot/commands#circle).
+
 ### 2026/12/22 · Song Chain
 
 <Badge type="tip" text="New features" />
@@ -51,7 +57,7 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 <Badge type="info" text="Improvements" />
 
-- **Abnormal circle PT** — Two members of the same circle playing together both get ×2; a very large solo gain needs other members gaining over the same period. Flagged players no longer appear on boards or in other members' `我的社团`, and a flagged circle shows a red flag in `我的社团`. See [Circle dashboard](/en/guide/bot/commands#circle).
+- **Abnormal circle PT** — More accurate detection. Flagged players no longer appear on boards or in other members' `我的社团`, and a flagged circle shows a red flag in `我的社团`. See [Circle dashboard](/en/guide/bot/commands#circle).
 - Fixed score images showing the pre-reset friend battle grade.
 
 ### 2026/12/20 · 27.02.04
@@ -62,7 +68,7 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 <Badge type="info" text="Improvements" />
 
-- **Abnormal circle PT** — Members gaining points faster than normal play allows (about 1720 PT/day) are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. See [Circle dashboard](/en/guide/bot/commands#circle).
+- **Abnormal circle PT** — Players with abnormal point data are flagged and left out of circle rankings for the month, and their circle is left out of `社团总榜`. See [Circle dashboard](/en/guide/bot/commands#circle).
 - Fixed `我的段位` failing to render when normal, true and random rank records all exist; `关于` now shows the correct version.
 
 ### 2026/12/20 · 27.02.03
