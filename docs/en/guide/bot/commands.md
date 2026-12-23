@@ -82,13 +82,15 @@ Users must still confirm the operation summary and risks before submission. See 
 | `社团总榜` / `社团排行` / `社团排行榜` / `社团总排行` / `全服社团榜` / `社团合计榜` | Circles ranked by the combined monthly PT of their top five members (or all members if fewer than five); a circle appears once any member has sent `我的社团`. `p2` to page | paging + `社员榜` / `我的社团` |
 | `社员榜` / `社团玩家榜` / `社团成员榜` / `社团个人总榜` / `全服社团PT榜` | Circle members ranked by their own PT this month, not limited to the top five; if you are missing, send `我的社团 刷新` or `一键更新` to add your PT. `p2` to page | paging + `社团总榜` / `我的社团` |
 | `社团PT榜` / `社团积分总榜` | PT board of Bot players only, not limited to the top five. `p2` to page | paging + `我的社团` |
-| `社团榜隐身` / `社团榜显示` | Hide from or rejoin the circle boards (aliases `退出社团榜` / `加入社团榜`); circle boards only | `取消隐身` / `社员榜` |
+| `社员榜隐身` / `社员榜显示` | Hide yourself from or rejoin the member boards (aliases `退出社员榜` / `加入社员榜`); affects only you. Requires `qbind` and a bound maimai account | `取消隐身` / `社员榜` |
 
 - **Rank changes**: each row of `社员榜`, `社团总榜` and `社团PT榜` shows ▲▼ / NEW / today's +N, compared with the last board before 00:00 today; `我的社团 刷新` shows your rank on both boards before and after the refresh.
 - **PT 异常 (abnormal PT)**: players with abnormal point data are flagged. For that month they do not appear on the boards or in other members' `我的社团` (you still see your own tag), their circle is left out of `社团总榜`, and `我的社团` shows a red flag under the circle name. It resets the next month.
 - If you edited circle points through the Bot, you and your circle are left out of the boards for that month.
 - Boards are read-only and work without binding; they show forum nicknames, never QQ numbers.
-- **Hiding from circle boards**: send `社团榜隐身` if you do not want others pacing their points against yours. You disappear from `社员榜` and `社团PT榜`; `社团总榜` does not show your name, and if you are one of the five scoring members, your circle's total and today's gain are hidden too while its rank stays. Members of your own circle still see your points in `我的社团`. Send `社团榜显示` to come back. Hiding does not affect abnormal-PT flags. Players using `全服榜隐身` are also unnamed on circle boards, but their circle's total is still shown.
+- **Hiding yourself**: send `社员榜隐身` to stay off the boards. You disappear from `社员榜` and `社团PT榜`; `社团总榜` does not show your name, and if you are one of the five scoring members, your circle's total and today's gain are hidden too while its rank stays. Members of your own circle still see your points in `我的社团`. Send `社员榜显示` to come back. Hiding does not affect abnormal-PT flags. Players using `全服榜隐身` are also unnamed on these boards, but their circle's total is still shown.
+- **Member vs. circle**: `社员榜隐身` affects only you; hiding a whole circle is done by admins. `社团榜隐身` now means the latter. If you hid yourself with it before, you are still hidden; send `社员榜显示` to come back.
+- **Forced by an admin**: an admin can force a member to be hidden or shown. Your own hide / show commands do nothing until the admin releases it, then your own setting applies again.
 - The six profile pages (`我的档案` etc.) also get `社团` / `Festa` buttons.
 
 ### Songs by area {#map-songs}
@@ -578,6 +580,10 @@ The following commands are limited to the Bot's super admins or plugin admins:
 | `隐藏社团 <circle ID / #code / rough name> [member nickname]` | Remove a circle and its members from `社团总榜`, `社员榜` and `社团PT榜` (forum included). A name only lists candidates; confirm with the listed `#code`. Add a member nickname to narrow down duplicates (alias `社团隐藏`) |
 | `取消隐藏社团 <circle ID / #code / name>` | Show it again (aliases `解除隐藏社团` / `恢复社团`) |
 | `隐藏社团列表` | List hidden circles (aliases `社团隐藏列表` / `已隐藏社团`) |
+| `隐藏社员 <who>` / `显示社员 <who>` | Hide / show a member on their behalf; they can still change it back. `<who>` is an `@`, QQ number, `#code` or nickname (optionally with the circle name); a nickname only lists candidates, confirm with `#code`. Adding `强制` at the end equals the forced commands below |
+| `强制隐藏社员 <who>` / `强制显示社员 <who>` | Force it; the member cannot change it. Forced show overrides their `全服榜隐身` on the circle boards only |
+| `取消强制社员 <who>` | Release it; the member's own setting applies again |
+| `隐藏社员列表` | List forced and self-hidden members (aliases `社员隐身列表` / `已隐藏社员`) |
 | `管理面板` / `WebUI` | View the WebUI address and config status |
 | `查看AWMC <user>` | View a user's BREAK profile |
 | `设置BREAK <user> <amount>` | Set the balance directly |

@@ -4,11 +4,20 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
-### 2026/12/23 · Hiding from circle boards
+### 2026/12/24 · Hiding yourself vs. hiding a circle
+
+<Badge type="tip" text="Changed" />
+
+- **Hiding yourself** — use `社员榜隐身` / `社员榜显示` to hide only yourself. `社团榜隐身` now means hiding a whole circle, which admins do. Anyone already hidden stays hidden. See [Circle dashboard](/en/guide/bot/commands#circle).
+- **Admin control of members** — admins can hide or show a member on their behalf, or force it. While forced, the member cannot change it; once released, their own setting applies again.
+- **Song lookup without binding** — `查歌`, `id <number>`, filtered searches, `试听`, `定数表`, `分数线` and `门攻略` now work before you bind, and song lookup no longer costs BREAK once you do. Personal data is covered until you bind your QQ number with the button.
+- **One update time for `舞萌排行榜`** — all figures now update together every 15 minutes, and `本周在推` picks up new scores without waiting for a Bot restart.
+
+### 2026/12/23 · Hiding yourself from member boards
 
 <Badge type="tip" text="New features" />
 
-- **Hiding from circle boards** — After `社团榜隐身` you no longer appear on `社员榜` or `社团PT榜`, and `社团总榜` drops your name and hides your circle's total, so nobody can pace their points against yours. `社团榜显示` brings you back. See [Circle dashboard](/en/guide/bot/commands#circle).
+- **Hiding yourself** — After `社员榜隐身` you no longer appear on `社员榜` or `社团PT榜`, and `社团总榜` drops your name and hides your circle's total. `社员榜显示` brings you back. See [Circle dashboard](/en/guide/bot/commands#circle).
 
 ### 2026/12/22 · Song Chain
 

@@ -201,6 +201,8 @@ option text: `# 🎲 🎯 就决定是你了：第 N 个`.
 
 ### 2.2 Song Search
 
+Song lookup is free and works without binding. Your personal level match and possible Rating gain appear once you bind your QQ number with `qbind`. `找歌` still requires binding.
+
 | Command | Description |
 |------|------|
 | `查歌 <keyword>` | Search by title / alias |
@@ -1198,7 +1200,7 @@ Overall numbers for all bound players, free of charge. The boards only show tota
 
 - **Voting**: the candidates are the 8 songs most people were playing when the week began, renewed every Monday. One vote per person, changeable. Votes count by bound QQ number, so `qbind` first.
 - **我的稀有度** only shows your own outfit; it needs `qbind` and a bound maimai account.
-- **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; data refreshes every 15 minutes to 1 hour.
+- **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; everything updates together every 15 minutes (:00, :15, :30, :45).
 
 ## Contact & Feedback
 
