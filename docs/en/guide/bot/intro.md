@@ -361,6 +361,8 @@ An existing binding blocks a direct `qbind` change. Send `qunbind` for a quote, 
 
 Send `nickname` for your username and next allowed rename time, or `nickname <new name>` to rename it. Aliases: `论坛改名` / `修改论坛用户名` / `改论坛用户名` / `论坛用户名`. A successfully associated forum identity is required, not just a QQ mapping. This handler has no separate BREAK charge.
 
+Accounts you have never renamed automatically use your maimai nickname (full-width converted to half-width, with a suffix if taken), and this does not use up your first rename. Until you link a maimai account the name is `maimai_xxxxxx`. Users who sent `不同意共享我的数据` are not renamed automatically.
+
 An automatically generated username can be changed immediately for the first time; later changes are normally limited to once every 30 days. The forum’s returned limit and next allowed time take precedence. Names must contain 3–25 characters, cannot be all digits, generated usernames or platform OpenIDs, and cannot contain emoji or prohibited special characters. The forum may reject a name, for example if it is already taken. Staff accounts, OneBot users, or forums without Bot rename support must use forum account settings instead.
 
 ::: info

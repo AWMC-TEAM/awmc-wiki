@@ -4,6 +4,16 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/24 · More community boards
+
+<Badge type="tip" text="New features" />
+
+- **Ten new boards** — `搭档榜`, `拼机榜`, `旅行家榜`, `收藏榜`, `本命谱`, `肝帝榜`, `觉醒榜`, `元老榜`, `AP榜` and `机厅榜`, all reachable from the buttons under `舞萌排行榜`. Each starts with overall numbers and the spread, then the front few.
+- **New overview layout** — `舞萌排行榜` now shows who everyone uses, what they play, where and when, with six "most" songs side by side and a list of every ranking command at the bottom.
+- **我的舞萌数据** — your own place in ten figures, visible only for yourself.
+- **Anonymous listing** — `舞萌榜匿名` hides only your nickname while your data still counts; `舞萌榜显示` brings it back. See [Community Board](/en/guide/bot/advanced#community-board).
+- **maimai nickname as forum name** — a default `maimai_xxxxxx` username is replaced with your maimai nickname without using up your first rename; send `nickname <new name>` to pick another.
+
 ### 2026/12/24 · Hiding yourself vs. hiding a circle
 
 <Badge type="tip" text="Changed" />

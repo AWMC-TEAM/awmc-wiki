@@ -1185,7 +1185,7 @@ A server-wide co-op puzzle on the forum: [艾薇的档案馆](https://bbs.wmc.pu
 
 ### 2.25 Community Board (舞萌排行榜) {#community-board}
 
-Overall numbers for all bound players, free of charge. The boards only show totals, never QQ numbers or nicknames.
+Overall numbers for all bound players, free of charge. Each board starts with overall numbers and the spread. Some end with a short list of the front few by nickname. QQ numbers are never shown.
 
 | Command | Aliases | Description |
 |------|------|------|
@@ -1197,9 +1197,24 @@ Overall numbers for all bound players, free of charge. The boards only show tota
 | `省份分布` | `省份排行` / `省份榜` / `都在哪打` | Province of each player's latest visit; provinces with fewer than 5 players are merged |
 | `上机时间` | `几点上机` / `上机时段` / `上机时间分布` | Hour and weekday of each player's latest visit |
 | `我的稀有度` | `稀有度卡` / `我的稀有度卡` / `装扮稀有度` | How many players share your nameplate, title, icon, frame and leader, and how many players your outfit is rarer than |
+| `搭档榜` | `搭档排行` / `搭档人气榜` / `搭档亲密度榜` / `亲密度榜` | Most used partners, who received the most gifts (everyone's closeness added up), whom players are closest to, and the spread of closeness |
+| `拼机榜` | `拼机排行` / `拼机达人榜` / `拼机省份榜` | How many latest visits were two-player, by province, and how many charts people have synced |
+| `旅行家榜` | `旅行榜` / `旅行排行` / `跨省榜` | How many people have played in each province, common pairs, and how many provinces people have visited |
+| `收藏榜` | `收藏曲榜` / `收藏排行` | Songs favourited by the most players on the cabinet |
+| `本命谱` | `死磕榜` / `单曲死磕榜` | Everyone's most played chart, and how many plays one chart gets |
+| `肝帝榜` | `肝度榜` / `游玩次数榜` | Total plays, with the spread overall and for this version |
+| `觉醒榜` | `觉醒排行` | Travel partners most often raised to 5 stars, and the spread of total awakenings |
+| `元老榜` | `入坑年份` / `入坑榜` | The year each player first played |
+| `AP榜` | `AP排行` / `FDX榜` | Charts with the most APs, popular charts that almost nobody has AP'd, and how many APs people have |
+| `机厅榜` | `最忙机厅` / `机厅排行` | Busiest arcades per cabinet, from group queue reports in the last 30 days |
+| `我的舞萌数据` | `我的舞萌名次` / `我的舞萌排行` | Your own value and place in ten figures |
+| `舞萌榜匿名` / `舞萌榜显示` | `舞萌榜隐身` / `舞萌榜露名` | Appear as 「匿名玩家」 or by nickname |
 
 - **Voting**: the candidates are the 8 songs most people were playing when the week began, renewed every Monday. One vote per person, changeable. Votes count by bound QQ number, so `qbind` first.
-- **我的稀有度** only shows your own outfit; it needs `qbind` and a bound maimai account.
+- **我的稀有度** and **我的舞萌数据** only show your own data; they need `qbind` and a bound maimai account.
+- **Nickname or anonymous**: nicknames show by default, except for players who used `全服榜隐身`. `舞萌榜匿名` hides only the nickname; your data still counts and your place stays the same. `舞萌榜显示` reverses it. To stay out of the statistics entirely, send `不同意共享我的数据`.
+- **Not ranked**: players who edited their profile or scores with mai改, whose scores were flagged, or whose numbers clearly do not add up.
+- **机厅榜** needs reports on at least 5 days from at least 3 people within 30 days.
 - **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; everything updates together every 15 minutes (:00, :15, :30, :45).
 
 ## Contact & Feedback
