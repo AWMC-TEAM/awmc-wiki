@@ -584,6 +584,7 @@ The following commands are limited to the Bot's super admins or plugin admins:
 | `强制隐藏社员 <who>` / `强制显示社员 <who>` | Force it; the member cannot change it. Forced show overrides their `全服榜隐身` on the circle boards only |
 | `取消强制社员 <who>` | Release it; the member's own setting applies again |
 | `隐藏社员列表` | List forced and self-hidden members (aliases `社员隐身列表` / `已隐藏社员`) |
+| `刷新舞萌排行榜` | Recompute every community board now instead of waiting for the next quarter hour; replies when done (aliases `刷新舞萌榜` / `刷新舞萌数据`) |
 | `管理面板` / `WebUI` | View the WebUI address and config status |
 | `查看AWMC <user>` | View a user's BREAK profile |
 | `设置BREAK <user> <amount>` | Set the balance directly |
