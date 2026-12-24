@@ -83,12 +83,24 @@ If you do not want to share this information, send the following command to the 
 
 to disable this feature. After disabling, we will no longer use your related data as public data for the purposes described above.
 
-### 4.3 Storage Duration
+### 4.3 Handcam Analysis Samples (Saved by Default)
+
+Videos, analysis results, and optional result screenshots uploaded via private-chat handcam analysis (`手元分析`) are saved locally on our server by default to improve recognition and calibration accuracy (not published in public datasets; stored only with a salted-hash user identifier, and pruned oldest-first when the storage cap is reached).
+
+If you do not want your samples kept, send the following command in private chat at any time:
+
+```
+删除手元样本
+```
+
+to immediately delete all handcam samples associated with your account.
+
+### 4.4 Storage Duration
 
 * Binding data is retained for **12 months**
 * Identity binding data is deleted after unbinding; business records such as score snapshots and BREAK transaction logs are retained as business requires (unless otherwise required by law)
 
-### 4.4 Data Security
+### 4.5 Data Security
 
 We will take reasonable security measures as required by the laws of the People's Republic of China, but cannot completely avoid network risks.
 
