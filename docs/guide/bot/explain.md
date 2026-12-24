@@ -53,3 +53,11 @@ PM的说法来自移动端音游 Arcaea ，全称Pure Memory，与AP的条件类
 ### AP+/理论
 
 全称<abbr title="国服在舞萌DX 2025后翻译为完美无缺+">All Perfect+</abbr>，是舞萌特殊评价的一种，需要谱面游玩过程中所有的Note都取得Perfect及以上评价，且所有BREAK音符均取得Critical Perfect评价，达成后的分数为<abbr title="101.0000%">理论最高值</abbr>，因此也被称为理论。
+
+## 手元 / 手元分析
+
+手元指拍下自己打歌时双手操作的视频。私聊 Bot 发给它，可以[分析哪里掉分](/guide/bot/handcam)。
+
+## 配置
+
+谱面里的打法类型，比如纵连、交互、转圈。每个词的意思见 [谱面配置标签](/guide/bot/chart-tags)。

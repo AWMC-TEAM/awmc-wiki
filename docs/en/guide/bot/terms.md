@@ -95,6 +95,10 @@ If you do not want your samples kept, send the following command in private chat
 
 to immediately delete all handcam samples associated with your account.
 
+Analysis results are also recorded in your own handcam profile (`手元档案`; chart-pattern statistics only, no video), which is used as a reference for your own skill analysis, rating-gain recommendations and the Awi assistant. You can manage it with `手元不计入` (exclude a session) and `删除手元档案` (delete the profile).
+
+The AI commentary only receives text describing your score losses. When automatic song recognition fails, a screenshot of the song title area on the upper screen is sent to an image recognition model.
+
 ### 4.4 Storage Duration
 
 * Binding data is retained for **12 months**
