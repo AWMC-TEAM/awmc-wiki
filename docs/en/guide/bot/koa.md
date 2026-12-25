@@ -32,7 +32,7 @@ Bind your QQ number first by sending `qbind`.
 3. The Bot reports the upload result; staff then review it.
 
 ::: warning Video requirements
-- **1080p or higher**, up to **1 GB**.
+- **720p minimum, 1080p recommended**, up to **1 GB**.
 - QQ compresses videos. Send it as a file, or tick “原画” (original quality).
 - A sent video stays usable for 10 minutes.
 :::
