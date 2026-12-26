@@ -28,7 +28,7 @@ Bind your QQ number first by sending `qbind`.
 **Open only during the qualifier.** The entry disappears by itself when it ends, and only registered players see it.
 
 1. Send the video to the Bot in a private chat.
-2. Tap “KOA 提交手元”, pick the song and add your achievement, e.g. `KOA投稿 A 100.5000 2345`. The DX score at the end is optional.
+2. Tap “KOA 提交手元”, pick the song and add your achievement, e.g. `KOA投稿 A 100.5000 2345`. The DX score at the end breaks ties. It must be visible in the video, otherwise it counts as 0.
 3. The Bot reports the upload result; staff then review it.
 
 ::: warning Video requirements
@@ -48,6 +48,7 @@ Private chat only; permissions follow your role on the KOA site.
 | `KOA管理` | Sign-ups, pending reviews, unfinished checks | All staff |
 | `KOA审核` | Review queue | All staff |
 | `KOA通过 <id>` | Approve an entry | All staff |
+| `KOA通过 <id> 无DX` | Approve, and mark that the DX score is not in the video | All staff |
 | `KOA打回 <id> <reason>` | Send back; the player sees the reason | All staff |
 | `KOA阶段` | Move to the next stage, with confirmation | Owner, co-organizers |
 
