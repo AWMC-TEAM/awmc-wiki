@@ -215,11 +215,11 @@ An Immaculate Grid–inspired **3×3 cross-axis song puzzle** where every match 
 
 | Command | Aliases | Description |
 |---------|---------|-------------|
-| `填9格 [普通\|谱师\|困难]` | `舞萌9格`, `填mai9格`, `maigrid` | Start a fresh random 3×3 board (group co-op or DM solo), or resend the active board |
+| `填9格 [普通\|无谱师\|谱师\|困难]` | `填九格`, `填九宫格`, `舞萌9格`, `填mai9格`, `maigrid` | Start a fresh random 3×3 board (group co-op or DM solo), or resend the active board |
 | `<cell> <song/alias/#ID>` | `填 <cell> <song>` | Fill a cell (`1–9` or `A1–C3`, e.g. `5 潘多拉` / `B2 #834`) |
 | `填 <song/alias/#ID>` | — | Auto-fills if uniquely matching 1 empty cell; otherwise prompts eligible cells with quick buttons |
-| `结束9格` | `放弃9格`, `重置9格` | End early and reveal candidate counts & sample answers for unfilled cells |
-| `9格榜 [全服]` | `稀有度排行` | View group or server-wide best rarity score & clear leaderboard |
+| `结束9格` | `结束九格`, `放弃9格`, `重置9格` | End early and reveal candidate counts & sample answers for unfilled cells |
+| `9格榜 [全服]` | `九格榜`, `稀有度排行` | View group or server-wide best rarity score & clear leaderboard |
 | `9格帮助` | `填9格帮助` | View rules and command format |
 
 ---

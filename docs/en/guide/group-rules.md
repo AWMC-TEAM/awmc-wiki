@@ -19,14 +19,14 @@ accept the latest version.
 
 | Group | Number | Purpose | Join link |
 | --- | --- | --- | --- |
-| Group 1 | `1072033605` | [Main] General chat and help | [Join](https://qm.qq.com/q/Gj3QmfEyY0) |
+| Group 1 | `1072033605` | [Main] General chat and help, mini-games allowed | [Join](https://qm.qq.com/q/Gj3QmfEyY0) |
 | Group 2 | `993795066` | [Games] In-group mini-games | [Join](https://qm.qq.com/q/PF5t1VXPi0) |
 | Group 3 | `1094792527` | [No Bot] Chat only, no bot features | [Join](https://qm.qq.com/q/a1eRQGxoBO) |
 | Group 4 | `1048450426` | General chat, overflow | [Join](https://qm.qq.com/q/WEOuqtw00O) |
 
-::: warning Want to play games? Go to Group 2
-To keep Group 1 pleasant for conversation, **Group 1 does not host in-group mini-games**
-(song guessing, guess-the-member, werewolf, polls, etc.). Join **Group 2 (Games)** to play.
+::: tip Where to play mini-games
+**Groups 1 and 2 both allow** song guessing, 9-Grid, maimai Bingo and other mini-games.
+The bot tells you if a particular game is off. Group 4 has no mini-games; please play in Group 2.
 :::
 
 Seats are limited: please **join only the groups you actually need**, and do not join several

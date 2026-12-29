@@ -364,7 +364,7 @@ failing the rank is still determined by the arcade result.
 ::: info Group games in private chat
 To play group games such as song guessing or chart guessing, follow the bot
 prompt to join [Group 2 · 993795066](https://qm.qq.com/q/PF5t1VXPi0) (games)
-before starting. Group 1 does not unlock mini-games, to keep it readable.
+before starting. Group 1 also allows mini-games; Group 4 does not.
 :::
 
 | Command | Description |
@@ -1124,7 +1124,7 @@ An Immaculate Grid–style 3×3 cross-axis song puzzle generating a fresh random
 
 | Command | Description |
 |------|------|
-| `填9格 [普通\|谱师\|困难]` / `舞萌9格` / `maigrid` | Start a new random 3×3 board (or resend the active board) |
+| `填9格 [普通\|无谱师\|谱师\|困难]` / `填九格` / `舞萌9格` / `maigrid` | Start a new random 3×3 board (or resend the active board) |
 | `<cell> <song/alias/#ID>` / `填 <song>` | Fill a cell (`1–9` or `A1–C3`; official QQ attaches cell-prefill buttons) |
 | `结束9格` / `放弃9格` | End early and reveal candidate counts & sample answers |
 | `9格榜 [全服]` / `稀有度排行` | Group or server-wide best rarity score & clear leaderboard |
@@ -1202,7 +1202,7 @@ Overall numbers for all bound players, free of charge. Each board starts with ov
 | `旅行家榜` | `旅行榜` / `旅行排行` / `跨省榜` | How many people have played in each province, common pairs, and how many provinces people have visited |
 | `收藏榜` | `收藏曲榜` / `收藏排行` | Songs favourited by the most players on the cabinet |
 | `本命谱` | `死磕榜` / `单曲死磕榜` | Everyone's most played chart, and how many plays one chart gets |
-| `肝帝榜` | `肝度榜` / `游玩次数榜` | Total plays, with the spread overall and for this version |
+| `肝帝榜` | `肝度榜` / `游玩次数榜` | Total plays, with the spread overall and for this version; see [Playtime](#playtime) for hours |
 | `觉醒榜` | `觉醒排行` | Travel partners most often raised to 5 stars, and the spread of total awakenings |
 | `元老榜` | `入坑年份` / `入坑榜` | The year each player first played |
 | `AP榜` | `AP排行` / `FDX榜` | Charts with the most APs, popular charts that almost nobody has AP'd, and how many APs people have |
@@ -1216,6 +1216,18 @@ Overall numbers for all bound players, free of charge. Each board starts with ov
 - **Not ranked**: players who edited their profile or scores with mai改, whose scores were flagged, or whose numbers clearly do not add up.
 - **机厅榜** needs reports on at least 5 days from at least 3 people within 30 days.
 - **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; everything updates together every 15 minutes (:00, :15, :30, :45).
+
+### 2.26 Playtime (游玩时长) {#playtime}
+
+How many hours you have spent on maimai. Free, only for yourself, and usable without binding.
+
+| Command | Aliases | Description |
+|------|------|------|
+| `游玩时长` | `游戏时长` / `舞萌时长` / `我的时长` / `肝了多久` | Total hours from your play counts and real song lengths, the songs that took most of your time, and recent hours |
+| `游玩时长 <credits>` | — | Estimate from your total credits without binding, e.g. `游玩时长 1200` |
+
+- **The exact version** needs a bound maimai account updated at least once with `更新我的成绩`, and is as recent as your last update. It counts song time only, not song selection or queueing.
+- **The estimate** assumes about 3.7 songs per credit and 2 min 20 s per song, so it will differ from your real total.
 
 ## Contact & Feedback
 

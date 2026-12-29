@@ -4,6 +4,14 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/29 · Playtime
+
+<Badge type="tip" text="New features" />
+
+- **Playtime** — `游玩时长` shows how many hours you have spent on maimai, from your play counts and the real length of each song. No binding needed for an estimate: send `游玩时长 1200` with your total number of credits. Free. See [Playtime](/en/guide/bot/advanced#playtime).
+- **Mini-games in Group 1** — song guessing, `填9格`, maimai Bingo and more can now be started in Group 1. Group 4 still sends you to Group 2. See the [Group Rules](/en/guide/group-rules).
+- **9-Grid accepts Chinese numerals** — `填九格`, `填九宫格`, `结束九格` and `九格榜` now work.
+
 ### 2026/12/24 · More community boards
 
 <Badge type="tip" text="New features" />
