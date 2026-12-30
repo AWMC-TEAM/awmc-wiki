@@ -4,6 +4,14 @@ Subsequent changelogs are posted on [Afdian Updates](https://afdian.com/a/AWMC_T
 
 ## December 2026
 
+### 2026/12/30 · Seven more community boards
+
+<Badge type="tip" text="New features" />
+
+- **Seven new boards** — `进步榜`, `越级榜`, `探索榜`, `DX分榜`, `磨谱榜`, `冷门谱` and `最肝一天`; `肝帝榜` now includes hours. `我的舞萌数据` shows your place in these too.
+- **Buttons rearranged** — `舞萌排行榜` shows the most popular boards first, then categories. Each board links to related ones and has a 「我也要看」 button. See [Community Board](/en/guide/bot/advanced#community-board).
+- **游玩时长 详细** — hours by level and genre. A track skipped midway counts as a full song, so counts and hours are approximate.
+
 ### 2026/12/29 · Playtime
 
 <Badge type="tip" text="New features" />

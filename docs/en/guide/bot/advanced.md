@@ -1189,7 +1189,8 @@ Overall numbers for all bound players, free of charge. Each board starts with ov
 
 | Command | Aliases | Description |
 |------|------|------|
-| `舞萌排行榜` | `舞萌排行` / `舞萌数据` / `舞萌总览` / `舞萌大数据` | One overview image covering everything below, with buttons to each page |
+| `舞萌排行榜` | `舞萌排行` / `舞萌数据` / `舞萌总览` / `舞萌大数据` | One overview image covering everything below, with buttons for the popular boards and for each category |
+| `舞萌排行榜 <category>` | — | List the boards in a category: `打歌` (songs), `实力` (skill), `肝度` (grind), `伙伴` (partners), `地点` (places), `更多` (more) |
 | `队长分布 [形态]` | `队长排行` / `队长榜` / `旅行伙伴分布` | Who everyone uses as leader (first travel partner slot). Forms of the same character count together; `队长分布 形态` splits them |
 | `本周在推` | `在推榜` / `大家在推什么` / `本周热推` | Charts played by the most people in the last 7 days, with total plays |
 | `人气投票` / `人气投票 <number/title>` | `人气曲投票` / `本周人气曲` | Candidates and votes for this week's favourite song. Tap a button to vote, or add a number or title, e.g. `人气投票 3` |
@@ -1202,12 +1203,19 @@ Overall numbers for all bound players, free of charge. Each board starts with ov
 | `旅行家榜` | `旅行榜` / `旅行排行` / `跨省榜` | How many people have played in each province, common pairs, and how many provinces people have visited |
 | `收藏榜` | `收藏曲榜` / `收藏排行` | Songs favourited by the most players on the cabinet |
 | `本命谱` | `死磕榜` / `单曲死磕榜` | Everyone's most played chart, and how many plays one chart gets |
-| `肝帝榜` | `肝度榜` / `游玩次数榜` | Total plays, with the spread overall and for this version; see [Playtime](#playtime) for hours |
+| `肝帝榜` | `肝度榜` / `游玩次数榜` / `游玩时长榜` / `时长榜` | Total plays and hours, with the spread overall and for this version; see [Playtime](#playtime) for your own hours |
+| `最肝一天` | `最肝的一天` / `单日最肝` / `单日榜` | The most songs people played in one day, and on which weekday |
+| `磨谱榜` | `磨谱排行` | How many plays a chart usually takes to reach SSS+ or AP, and which take the most |
+| `冷门谱` | `冷门榜` / `冷门谱榜` / `冷门谱面` | MASTER and Re:MASTER charts the fewest people have played |
+| `进步榜` | `进步排行` / `涨分榜` / `上分榜` | Rating gained in the last 30 days, compared within rating bands |
+| `越级榜` | `越级排行` | Who has cleared charts that players at the same rating have not |
+| `探索榜` | `探索度` / `探索度榜` / `全曲探索榜` / `开荒榜` | How much of the song list people have played, by version and genre |
+| `DX分榜` | `DX分排行` / `DX星星榜` | DX score stars on MASTER and Re:MASTER, and the charts most often at 5 stars |
 | `觉醒榜` | `觉醒排行` | Travel partners most often raised to 5 stars, and the spread of total awakenings |
 | `元老榜` | `入坑年份` / `入坑榜` | The year each player first played |
 | `AP榜` | `AP排行` / `FDX榜` | Charts with the most APs, popular charts that almost nobody has AP'd, and how many APs people have |
 | `机厅榜` | `最忙机厅` / `机厅排行` | Busiest arcades per cabinet, from group queue reports in the last 30 days |
-| `我的舞萌数据` | `我的舞萌名次` / `我的舞萌排行` | Your own value and place in ten figures |
+| `我的舞萌数据` | `我的舞萌名次` / `我的舞萌排行` | Your own value and place in every figure |
 | `舞萌榜匿名` / `舞萌榜显示` | `舞萌榜隐身` / `舞萌榜露名` | Appear as 「匿名玩家」 or by nickname |
 
 - **Voting**: the candidates are the 8 songs most people were playing when the week began, renewed every Monday. One vote per person, changeable. Votes count by bound QQ number, so `qbind` first.
@@ -1215,6 +1223,10 @@ Overall numbers for all bound players, free of charge. Each board starts with ov
 - **Nickname or anonymous**: nicknames show by default, except for players who used `全服榜隐身`. `舞萌榜匿名` hides only the nickname; your data still counts and your place stays the same. `舞萌榜显示` reverses it. To stay out of the statistics entirely, send `不同意共享我的数据`.
 - **Not ranked**: players who edited their profile or scores with mai改, whose scores were flagged, or whose numbers clearly do not add up.
 - **机厅榜** needs reports on at least 5 days from at least 3 people within 30 days.
+- **Play counts and hours are approximate**: a track skipped midway also counts as one play, so `肝帝榜`, `最肝一天` and `磨谱榜` run high.
+- **磨谱榜** only counts charts the Bot saw go from not reached to reached. **最肝一天** needs updates on two days in a row.
+- **进步榜** needs two updates at least 7 days apart. A jump of several hundred in one day is treated as missing scores being filled in, and counting restarts after it.
+- **越级榜** compares you with the 100 players closest in rating and needs 200 songs played. **冷门谱** are charts played by fewer than 15% of players.
 - **Data time**: leaders, outfits, provinces and play times come from each player's latest QR scan or update, not live data. 本周在推 only counts players with saved play counts who updated again this week. The time is printed at the bottom of each image; everything updates together every 15 minutes (:00, :15, :30, :45).
 
 ### 2.26 Playtime (游玩时长) {#playtime}
@@ -1224,9 +1236,12 @@ How many hours you have spent on maimai. Free, only for yourself, and usable wit
 | Command | Aliases | Description |
 |------|------|------|
 | `游玩时长` | `游戏时长` / `舞萌时长` / `我的时长` / `肝了多久` | Total hours from your play counts and real song lengths, the songs that took most of your time, and recent hours |
+| `游玩时长 详细` | — | What you have played recently, and hours by level and genre |
 | `游玩时长 <credits>` | — | Estimate from your total credits without binding, e.g. `游玩时长 1200` |
 
 - **The exact version** needs a bound maimai account updated at least once with `更新我的成绩`, and is as recent as your last update. It counts song time only, not song selection or queueing.
+- **Approximate only**: a track skipped midway counts as a full song, so the total runs high.
+- Anyone can tap 「我也要看」 under the image to get their own.
 - **The estimate** assumes about 3.7 songs per credit and 2 min 20 s per song, so it will differ from your real total.
 
 ## Contact & Feedback
